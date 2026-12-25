@@ -1,0 +1,1107 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Agent 是怎么干活的 · 一份来自 22 道错题的笔记</title>
+<link rel="icon" href="data:,">
+<style>
+:root{
+  --paper:#f7f3ea; --card:#fffdf8; --ink:#2b2a26; --faded:#8a8577; --line:#e4ddcd;
+  --pen:#1e40af; --pen-soft:#eef2ff;
+  --hl:#fef08a; --hl-soft:#fefce8;
+  --trap:#b91c1c; --trap-soft:#fef2f2; --trap-line:#fecaca;
+  --ok:#15803d; --ok-soft:#f0fdf4;
+  --hand:#7c2d12;
+  --codebg:#292524; --codeink:#e7e5e4;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{
+  margin:0;background:var(--paper);color:var(--ink);
+  font-family:Georgia,"Songti SC","Noto Serif SC","STSong",serif;
+  line-height:1.9;font-size:16.5px;
+  background-image:radial-gradient(rgba(0,0,0,.028) 1px,transparent 1px);
+  background-size:22px 22px;
+}
+a{color:var(--pen);text-decoration:none}
+a:hover{text-decoration:underline}
+
+/* ---------- 封面 ---------- */
+header.cover{max-width:760px;margin:0 auto;padding:72px 22px 40px;text-align:left}
+header.cover .kicker{font-family:-apple-system,"PingFang SC",sans-serif;font-size:13px;
+  letter-spacing:3px;color:var(--faded);text-transform:uppercase}
+header.cover h1{font-family:-apple-system,"PingFang SC","PingFang SC",sans-serif;
+  font-size:clamp(26px,5vw,38px);line-height:1.4;margin:10px 0 6px;font-weight:800}
+header.cover .sub{color:var(--faded);font-size:15px;margin:2px 0}
+header.cover .stamp{display:inline-block;margin-top:18px;padding:4px 14px;border:2px solid var(--trap);
+  color:var(--trap);border-radius:6px;font-family:-apple-system,"PingFang SC",sans-serif;
+  font-size:13px;font-weight:700;transform:rotate(-2deg);letter-spacing:2px}
+.cover-rule{max-width:760px;margin:0 auto;padding:0 22px}
+.cover-rule hr{border:none;border-top:2px solid var(--ink);margin:0}
+.cover-rule hr:nth-child(2){border-top:1px solid var(--line);margin-top:3px}
+
+/* ---------- 目录（索引页） ---------- */
+.index{max-width:720px;margin:34px auto 8px;padding:0 22px}
+.index h2{font-family:-apple-system,"PingFang SC",sans-serif;font-size:15px;letter-spacing:4px;
+  color:var(--faded);text-align:center;margin-bottom:20px}
+.index a{display:flex;align-items:baseline;gap:12px;padding:9px 4px;border-bottom:1px dashed var(--line);
+  color:var(--ink)}
+.index a:hover{background:var(--hl-soft);text-decoration:none}
+.index .no{font-family:-apple-system,"PingFang SC",sans-serif;font-weight:800;font-size:13px;
+  color:var(--faded);width:34px;flex:none}
+.index .t{font-weight:700}
+.index .dots{flex:1;border-bottom:1px dotted #c9c2b2;transform:translateY(-4px)}
+.index .cnt{font-family:-apple-system,"PingFang SC",sans-serif;font-size:12.5px;color:var(--faded);flex:none}
+
+/* ---------- 吸顶小导航 ---------- */
+nav.mini{position:sticky;top:0;z-index:50;background:rgba(247,243,234,.92);backdrop-filter:blur(8px);
+  border-bottom:1px solid var(--line);padding:8px 12px;display:flex;gap:6px;flex-wrap:wrap;
+  justify-content:center}
+nav.mini a{font-family:-apple-system,"PingFang SC",sans-serif;font-size:12.5px;color:var(--faded);
+  padding:3px 10px;border-radius:999px;white-space:nowrap}
+nav.mini a:hover{color:var(--pen);background:#fff;text-decoration:none}
+nav.mini button{font-family:inherit;font-size:12.5px;color:var(--faded);background:none;
+  border:1px solid var(--line);border-radius:999px;padding:3px 12px;cursor:pointer}
+nav.mini button:hover{color:var(--pen);border-color:var(--pen)}
+
+main{max-width:760px;margin:0 auto;padding:30px 22px 80px}
+
+/* ---------- 讲次 ---------- */
+section.lec{margin:64px 0 0;position:relative}
+.lec-head{margin-bottom:20px}
+.lec-head .no{font-family:-apple-system,"PingFang SC",sans-serif;font-size:13px;font-weight:800;
+  letter-spacing:3px;color:var(--trap)}
+.lec-head h2{font-family:-apple-system,"PingFang SC",sans-serif;font-size:clamp(21px,3.6vw,26px);
+  margin:4px 0 2px;font-weight:800;display:inline-block;
+  background:linear-gradient(transparent 62%,var(--hl) 62%)}
+.lec-head .sub{color:var(--faded);font-size:14.5px;margin-top:2px}
+.lec p{margin:14px 0}
+.lec b{font-weight:700}
+.lec h3{font-family:-apple-system,"PingFang SC",sans-serif;font-size:17.5px;margin:34px 0 8px;
+  padding-left:10px;border-left:4px solid var(--ink)}
+.lec h4{font-family:-apple-system,"PingFang SC",sans-serif;font-size:15px;margin:24px 0 6px;color:var(--pen)}
+.lec ul,.lec ol{padding-left:26px}
+.lec li{margin:6px 0}
+
+/* ---------- 划重点（荧光笔） ---------- */
+.key{background:linear-gradient(transparent 45%,var(--hl) 45%,var(--hl) 92%,transparent 92%);
+  padding:0 3px;font-weight:700}
+.keybox{background:var(--hl-soft);border:none;border-left:4px solid #eab308;border-radius:0 10px 10px 0;
+  padding:12px 18px;margin:18px 0;font-size:15.5px}
+.keybox .lab{font-family:-apple-system,"PingFang SC",sans-serif;font-size:12.5px;font-weight:800;
+  color:#a16207;letter-spacing:2px;display:block;margin-bottom:4px}
+
+/* ---------- 误区（红笔批注） ---------- */
+.trapbox{background:var(--trap-soft);border:1px dashed var(--trap-line);border-radius:10px;
+  padding:12px 18px;margin:18px 0;font-size:15.5px}
+.trapbox .lab{font-family:-apple-system,"PingFang SC",sans-serif;font-size:12.5px;font-weight:800;
+  color:var(--trap);letter-spacing:2px;display:block;margin-bottom:4px}
+
+/* ---------- 反思（手写旁注） ---------- */
+.hand{font-family:"Kaiti SC","STKaiti","KaiTi",cursive;color:var(--hand);font-size:17px}
+.margin-note{border-left:3px solid #d6b28a;padding:6px 16px;margin:18px 0 18px 8px}
+
+/* ---------- 草稿纸图解 ---------- */
+.diagram{background:#fffdf8;border:1px solid var(--line);border-radius:12px;
+  padding:16px 18px;margin:18px 0;box-shadow:2px 3px 0 rgba(0,0,0,.04)}
+.diagram .lab{font-family:-apple-system,"PingFang SC",sans-serif;font-size:12.5px;font-weight:700;
+  color:var(--faded);letter-spacing:2px;display:block;margin-bottom:8px}
+.diagram pre{background:none;color:var(--ink);padding:0;margin:0;font-size:13.2px;line-height:1.7}
+.diagram .cap{font-family:-apple-system,"PingFang SC",sans-serif;font-size:12.5px;color:var(--faded);
+  margin-top:10px;border-top:1px dashed var(--line);padding-top:8px}
+
+/* ---------- 代码 ---------- */
+pre.code{background:var(--codebg);color:var(--codeink);border-radius:10px;padding:14px 18px;
+  overflow-x:auto;font-size:13.5px;line-height:1.7;margin:16px 0}
+pre.code code{font-family:"SF Mono",ui-monospace,Menlo,Consolas,monospace}
+code{font-family:"SF Mono",ui-monospace,Menlo,Consolas,monospace;background:var(--pen-soft);
+  color:var(--pen);padding:1px 6px;border-radius:5px;font-size:.88em}
+.diagram code,pre.code code{background:none;color:inherit;padding:0}
+pre.code .kw{color:#f0abfc;font-weight:600}
+pre.code .st{color:#bef264}
+pre.code .cm{color:#a8a29e;font-style:italic}
+pre.code .fn{color:#7dd3fc}
+pre.code .nu{color:#fcd34d}
+
+/* ---------- 表格 ---------- */
+table.tbl{width:100%;border-collapse:collapse;margin:16px 0;font-size:14.5px;background:var(--card)}
+.tbl th,.tbl td{border:1px solid var(--line);padding:8px 12px;text-align:left;vertical-align:top}
+.tbl th{font-family:-apple-system,"PingFang SC",sans-serif;font-size:13px;background:#f3eee1}
+
+/* ---------- 错题回放（折叠批注） ---------- */
+details.replay{background:var(--card);border:1px dashed #c9bfa8;border-radius:12px;
+  margin:22px 0;box-shadow:1px 2px 0 rgba(0,0,0,.03)}
+details.replay summary{cursor:pointer;list-style:none;padding:12px 18px;
+  font-family:-apple-system,"PingFang SC",sans-serif;font-size:14px;font-weight:700;
+  display:flex;align-items:center;gap:10px;flex-wrap:wrap;color:#57534e}
+details.replay summary::-webkit-details-marker{display:none}
+details.replay summary .clip{flex:none}
+details.replay summary .title{flex:1;min-width:180px}
+details.replay summary .res{font-size:12px;font-weight:700;padding:1px 10px;border-radius:999px}
+.res.w{color:var(--trap);background:var(--trap-soft);border:1px solid var(--trap-line)}
+.res.r{color:var(--ok);background:var(--ok-soft);border:1px solid #bbf7d0}
+.res.s{color:#a16207;background:var(--hl-soft);border:1px solid #fde68a}
+.rp-body{padding:4px 20px 18px;border-top:1px dashed var(--line);font-size:15.2px}
+.rp-body .lab{font-family:-apple-system,"PingFang SC",sans-serif;font-size:12px;font-weight:800;
+  letter-spacing:2px;color:var(--faded);display:block;margin:14px 0 6px}
+.rp-q{background:#faf6ec;border-radius:8px;padding:12px 16px}
+.rp-q .opt{display:flex;gap:10px;align-items:flex-start;padding:6px 10px;margin:5px 0;
+  border-radius:8px;background:#fff;border:1px solid var(--line)}
+.rp-q .opt .k{flex:none;width:22px;height:22px;border-radius:50%;background:#f3eee1;color:#78716c;
+  display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:800;margin-top:3px;
+  font-family:-apple-system,"PingFang SC",sans-serif}
+.rp-q .opt.pick{border-color:#fca5a5;background:#fff5f5}
+.rp-q .opt.pick .k{background:var(--trap);color:#fff}
+.rp-q .opt.right{border-color:#86efac;background:#f0fdf4}
+.rp-q .opt.right .k{background:var(--ok);color:#fff}
+.rp-q .mark{margin-left:auto;flex:none;font-size:11.5px;font-weight:800;padding:1px 8px;
+  border-radius:999px;align-self:center;font-family:-apple-system,"PingFang SC",sans-serif}
+.mark.w{color:var(--trap);background:#fee2e2}
+.mark.r{color:var(--ok);background:#dcfce7}
+.mark.g{color:#78716c;background:#f3eee1}
+.rp-ans{padding:10px 16px;border-radius:8px;font-size:14.6px;margin:8px 0}
+.rp-ans.wrong{background:var(--trap-soft);border:1px solid var(--trap-line);color:#991b1b}
+.rp-ans.right{background:var(--ok-soft);border:1px solid #bbf7d0;color:#166534}
+.rp-ans.self{background:var(--hl-soft);border:1px solid #fde68a;color:#92400e}
+.rp-quote{border-left:3px solid #a8a29e;padding:8px 16px;margin:8px 0;color:#57534e;font-size:14.6px}
+.rp-quote .src{font-family:-apple-system,"PingFang SC",sans-serif;font-size:11.5px;color:var(--faded);
+  display:block;margin-bottom:4px}
+
+/* ---------- 要点带走 ---------- */
+.takeaway{background:var(--card);border:1px solid var(--line);border-radius:12px;
+  padding:14px 20px;margin:26px 0}
+.takeaway .lab{font-family:-apple-system,"PingFang SC",sans-serif;font-size:12.5px;font-weight:800;
+  letter-spacing:3px;color:var(--trap);display:block;margin-bottom:6px}
+.takeaway li{margin:5px 0;font-size:15px}
+
+/* ---------- 附录 ---------- */
+.appendix{margin-top:64px;border-top:3px double var(--line);padding-top:26px}
+.appendix h2{font-family:-apple-system,"PingFang SC",sans-serif;font-size:20px;font-weight:800}
+
+footer{background:#292524;color:#a8a29e;text-align:center;padding:28px 16px;font-size:13px;
+  font-family:-apple-system,"PingFang SC",sans-serif}
+.backtop{position:fixed;right:18px;bottom:18px;z-index:60;background:var(--ink);color:var(--paper);
+  border-radius:50%;width:40px;height:40px;display:flex;align-items:center;justify-content:center;
+  font-size:17px;text-decoration:none;box-shadow:0 4px 12px rgba(0,0,0,.25)}
+@media (max-width:560px){
+  main{padding:24px 16px 70px}
+  header.cover{padding:48px 16px 30px}
+  .rp-body{padding:4px 14px 16px}
+}
+</style>
+</head>
+<body>
+
+<header class="cover">
+  <div class="kicker">STUDY NOTES · FROM 22 MISTAKES</div>
+  <h1>Agent 是怎么干活的<br>——一份从 22 道错题里长出来的笔记</h1>
+  <p class="sub">素材：Datawhale how-agentic 课程练习（第 1 章「认识智能体」 · 第 3 章「理解上下文」）</p>
+  <p class="sub">29 张错题截图 · 7 组重复 · 22 道独立题目 · 整理于 2026-12-25</p>
+  <span class="stamp">错题驱动 · 逐字保真</span>
+</header>
+<div class="cover-rule"><hr><hr></div>
+
+<nav class="mini" id="toc">
+  <a href="#l1">① 消息列表</a><a href="#l2">② 循环</a><a href="#l3">③ 上下文账本</a>
+  <a href="#l4">④ KV 与前缀缓存</a><a href="#l5">⑤ 检索与融合</a><a href="#l6">⑥ 任务状态</a>
+  <a href="#l7">⑦ 调试方法论</a><a href="#end">⑧ 错因画像</a>
+  <button id="expandAll">回放全展开</button><button id="collapseAll">全收起</button>
+</nav>
+
+<main>
+
+<nav class="index">
+  <h2>目 录</h2>
+  <a href="#l1"><span class="no">01</span><span class="t">模型的世界只有一张桌子：消息列表</span><span class="dots"></span><span class="cnt">4 道错题</span></a>
+  <a href="#l2"><span class="no">02</span><span class="t">循环：谁来踩油门，谁来踩刹车</span><span class="dots"></span><span class="cnt">4 题 + 1 图</span></a>
+  <a href="#l3"><span class="no">03</span><span class="t">上下文的账本：预算、组装与压缩</span><span class="dots"></span><span class="cnt">4 道错题</span></a>
+  <a href="#l4"><span class="no">04</span><span class="t">快与省：KV 缓存与前缀缓存</span><span class="dots"></span><span class="cnt">3 道错题</span></a>
+  <a href="#l5"><span class="no">05</span><span class="t">找资料这件事：BM25、RRF 与「分高≠可靠」</span><span class="dots"></span><span class="cnt">2 道错题</span></a>
+  <a href="#l6"><span class="no">06</span><span class="t">会变的约束：任务状态、修订与撤回</span><span class="dots"></span><span class="cnt">3 道错题</span></a>
+  <a href="#l7"><span class="no">07</span><span class="t">出问题，先看消息记录：调试方法论</span><span class="dots"></span><span class="cnt">3 道错题</span></a>
+  <a href="#end"><span class="no">08</span><span class="t">尾声：我的错因画像与原图索引</span><span class="dots"></span><span class="cnt">附录</span></a>
+</nav>
+
+<div class="keybox" style="margin-top:34px">
+  <span class="lab">📖 写在前面 · 阅读说明</span>
+  这份笔记不是题目的堆砌：正文按知识逻辑重讲一遍「Agent 是怎么干活的」，原来的每道错题以
+  <b>「📎 错题回放」</b>折叠批注的形式嵌在对应的正文旁边——点开即是<b>逐字保真</b>的题干、选项、我的作答与原图解析，
+  截图被屏幕边缘切断的句子一律标注〔截图截断〕，不做臆测补全。每道回放末尾有一行手写体<b>「我的反思」</b>，只记我自己为什么错。
+  29 张截图中有 7 组是同一道题的重复记录（两次作答或上下半屏），已合并并在回放中同时呈现。
+</div>
+
+<!-- ========== 第 1 讲 ========== -->
+<section class="lec" id="l1">
+  <div class="lec-head">
+    <span class="no">第 1 讲 · FOUNDATION</span>
+    <h2>模型的世界只有一张桌子：消息列表</h2>
+    <p class="sub">先建立世界观：模型看不见文件系统、看不见数据库，它唯一能「看见」的，是每次调用时递给它的那沓消息。这一讲讲清这沓消息长什么样、怎么记账、怎么对账。</p>
+  </div>
+
+  <h3>1.1 一张永远在变长的桌子</h3>
+  <p>把消息列表想象成一张<b>摊在程序和模型之间的桌子</b>。每次调用模型，程序把桌上现有的全部内容（加上工具说明）打包递过去；模型看完，往桌上放一张写着「我要做什么」的回复；程序照做，再把结果放回桌上——如此往复。<span class="key">模型在任何时刻的知识边界，就是桌面上摊开的那一沓纸。</span>桌上没有的东西，对模型来说就不存在。</p>
+
+  <div class="diagram">
+    <span class="lab">草图 · 一次「读两份文件」任务的完整账本</span>
+<pre>[0] system     —— 规则（程序写入）
+[1] user       —— 任务（程序写入）
+[2] assistant  —— 模型回复：一条消息里含两个 tool_calls（读A + 读B）
+[3] tool       —— 文件A的正文，tool_call_id = call_A
+[4] tool       —— 文件B的正文，tool_call_id = call_B
+     ─────────────────────────────────────────
+     ↑ 第 2 次调用时，程序把 [0..4] 整包 + 工具说明一起递给模型</pre>
+    <p class="cap">规则和任务占两条消息；两个请求合在同一条 assistant 回复里；两份文件各回一条 tool 结果——合计五条（编号 0 到 4）。<b>工具说明不占消息位</b>，它是随每次请求附加发送的参数。</p>
+  </div>
+
+  <p>这张图值得盯三十秒，因为它同时回答了这一讲的所有考点：<b>①</b> 一次回复可以携带多个工具请求，但它们是<b>同一条消息</b>的两个 <code>tool_calls</code>；<b>②</b> 每个请求各对应一条结果消息，靠 <code>tool_call_id</code> 一一对账；<b>③</b> 模型「读到文件内容」发生在第 2 次调用，而不是它提出请求的那一刻——桌上先得有 [3][4]，递过去的包里才会有它们。</p>
+
+  <div class="keybox"><span class="lab">⭐ 划重点（课程原文）</span>
+    一次模型调用可以提出多个工具请求。执行结果要在<b>后续调用</b>中交给模型，才会影响它接下来的选择。
+  </div>
+
+  <h3>1.2 请求是意图，结果是事实</h3>
+  <p>工具请求本质上是一段<b>意图的结构化描述</b>：<code>{"name":"list_dir","arguments":{"path":"photos/"}}</code>。它只声明「我想查什么」，不包含任何世界状态——文件夹里有什么、访问会不会失败，都属于<b>环境事实</b>，只能由程序执行后以 tool 消息回填。请求发出那一刻，模型对这个世界的答案一无所知；而且成功列表和失败原因这两种回填，会导向完全不同的后续决策。</p>
+
+  <div class="trapbox"><span class="lab">⚠ 最容易栽的直觉</span>
+    日常语言里说「我查一下 X」，往往意味着「我知道了 X」。但在 Agent 语境里它只是意图声明。
+    做判断题时凡见到「<b>刚提出……就已经知道……</b>」句式，基本可以判错。
+  </div>
+
+  <h3>1.3 压缩桌子，但别锯断桌腿</h3>
+  <p>历史越长，桌面越挤，于是要「精简旧对话」。但精简有一条铁律：<b>tool 请求与结果必须按 <code>tool_call_id</code> 成组保留</b>。删掉请求只留结果，结果就成了「无主之账」——多数 API 直接校验报错，即便不报错，模型也无法把结果关联到「我当时为什么要读它」。把正文改成一句「读取成功」，结构是完好的，可依据没了；把整轮工具交互全删掉，模型连自己做过什么都不知道。</p>
+  <p>正确姿势是<b>分层处理</b>：结构（角色 + 调用标识）原样不动，内容按价值密度降级——长正文换成预览并附上<b>回读标识</b>，模型需要时通过回读工具取回全文。省 token 的目的达到了，依据链一根没断。</p>
+
+  <div class="keybox"><span class="lab">⭐ 压缩三条红线</span>
+    ① 请求-结果成组保留（结构层）；② 角色与调用标识不动；③ 被压缩的内容必须留「回读通道」。
+    顺序口诀：<b>先压内容，再压轮次，永不碰结构与标识</b>。
+  </div>
+
+  <details class="replay" id="r-q04">
+    <summary><span class="clip">📎</span><span class="title">回放 1 · 排序题：模型一次请求读取两份资料，四件事按发生顺序排列</span>
+      <span class="res w">排对 1/4</span><span class="res s">原图 #7</span></summary>
+    <div class="rp-body">
+      <span class="lab">原题复现（逐字）</span>
+      <div class="rp-q">
+        <p><b>在上面的例子中，模型一次请求读取两份资料。请按发生顺序排列。</b></p>
+        <div class="opt"><span class="k">1</span>程序带着规则、任务和工具说明第一次调用模型<span class="mark r">✓ 位置对</span></div>
+        <div class="opt"><span class="k">2</span>程序带着五条消息和工具说明再次调用模型<span class="mark w">× 应在第 4 位</span></div>
+        <div class="opt"><span class="k">3</span>模型在一条回复里提出两个读取请求<span class="mark w">× 应在第 2 位</span></div>
+        <div class="opt"><span class="k">4</span>程序读取两个文件，把两条工具结果追加到消息列表<span class="mark w">× 应在第 3 位</span></div>
+        <p>× 排对了 1 个位置，共 4 个</p>
+      </div>
+      <span class="lab">我的作答 vs 正确顺序</span>
+      <div class="rp-ans wrong">我的排序 1→2→3→4 ｜ 正确顺序 <b>1→3→4→2</b></div>
+      <span class="lab">原图解析（逐字）</span>
+      <div class="rp-quote"><span class="src">解析 · 原图 #7</span>规则和任务占两条消息，两个请求合在一条回复里，两份文件各返回一条结果，合起来是五条（编号 0 到 4）。工具说明另外随请求发送。模型在第二次调用时才读到两份文件的内容。</div>
+      <div class="margin-note hand">我的反思：我把「再次调用」排到第 2 位，潜意识里觉得程序一直是主动方、先调用再说。实际上第二次调用必须等消息列表组装完毕才有内容可带——没有 [3][4]，递过去的包里就没有文件。</div>
+    </div>
+  </details>
+
+  <details class="replay" id="r-q05">
+    <summary><span class="clip">📎</span><span class="title">回放 2 · 排序题：第一次回复同时请求两份文件，四件事排好（两次作答均 2/4）</span>
+      <span class="res w">排对 2/4 ×2</span><span class="res s">原图 #1 #11</span></summary>
+    <div class="rp-body">
+      <span class="lab">原题复现（逐字）</span>
+      <div class="rp-q">
+        <p><b>假设模型在第一次回复里同时请求了这两份文件。把下面的事情按发生顺序排好。</b></p>
+        <p style="margin:6px 0">待排序四件事：A. 程序把任务、规则和可用工具的说明交给模型 ／ B. 模型在一条回复里请求读取两份文件 ／ C. 程序读出文件，把两份正文放进工具消息 ／ D. 程序带着更新后的消息再次调用模型</p>
+        <p style="margin:6px 0"><b>第一次作答（原图 #1）：</b>A ✓位置对 → B ✓位置对 → D ✗应在第 4 位 → C ✗应在第 3 位（排对 2 个）</p>
+        <p style="margin:6px 0"><b>第二次作答（原图 #11）：</b>A ✓位置对 → D ✗应在第 4 位 → C ✓位置对 → B ✗应在第 2 位（排对 2 个）</p>
+      </div>
+      <span class="lab">我的作答 vs 正确顺序</span>
+      <div class="rp-ans wrong">两次都栽在 C、D 的相对位置 ｜ 正确顺序 <b>A→B→C→D</b>：读出文件必须在再次调用之前——再次调用要携带的内容就是刚读出的正文，携带品没生产出来，寄送不可能发生。</div>
+      <span class="lab">原图解析（逐字）</span>
+      <div class="rp-quote"><span class="src">解析 · 原图 #1 / #11</span>两份文件各有一个读取请求，但都来自同一次模型调用。模型要到下一次调用时才读到正文。</div>
+      <div class="margin-note hand">我的反思：第二次作答把 D 提前到第 2 位，等于让程序在模型还没提请求时就凭空去读文件——既不知道读什么，也违背了「请求→执行→入账→再调用」的因果链。时序不变式记牢：每一步都依赖上一步的产物，不可交换。</div>
+    </div>
+  </details>
+
+  <details class="replay" id="r-q08">
+    <summary><span class="clip">📎</span><span class="title">回放 3 · 单选题：read-a / read-b 两组请求与结果，哪种处理能对上账又让模型找回依据？</span>
+      <span class="res w">选 A，答案 C</span><span class="res s">原图 #14</span></summary>
+    <div class="rp-body">
+      <span class="lab">原题复现（逐字）</span>
+      <div class="rp-q">
+        <p><b>助手上一轮发出两个工具请求 read-a、read-b，分别读回偏好和预算。这一轮还要核对两份资料，下面哪种做法既能让程序对上请求和结果，又能让模型找回依据？</b></p>
+        <div class="opt pick"><span class="k">A</span>删掉 read-a 那条工具请求，只留它的结果，省一点长度<span class="mark w">× 错误（我的选择）</span></div>
+        <div class="opt"><span class="k">B</span>请求照留，两条结果都改成「读取成功」<span class="mark g"></span></div>
+        <div class="opt right"><span class="k">C</span>两组请求和结果都保留，长正文换成预览并附上回读标识<span class="mark r">✓ 正确答案</span></div>
+        <div class="opt"><span class="k">D</span>只保留最后一条 assistant 回复，工具交互全部删掉<span class="mark g"></span></div>
+        <p>× 回答错误，正确答案是 C</p>
+      </div>
+      <span class="lab">原图解析（逐字）</span>
+      <div class="rp-quote"><span class="src">解析 · 原图 #14</span>只留结果、没有请求，结果对不上调用标识，消息结构就坏了。只写「读取成功」，正文就丢了，模型不知道正文依据是什么。整轮删掉工具交互，模型连读过什么都不知道。正确做法是整组保留，长正文用预览和回读标识代替，角色和调用标识原样留着。</div>
+      <div class="margin-note hand">我的反思：四个选项对应三种不同层次的破坏——A 破坏配对结构（结构层），B 破坏信息内容（内容层），D 破坏过程记忆（历史层）。我只想到了「省长度」，没想到结构损坏的代价远大于省下的那点 token。</div>
+    </div>
+  </details>
+
+  <details class="replay" id="r-q07">
+    <summary><span class="clip">📎</span><span class="title">回放 4 · 判断题：模型刚提出「查看图片文件夹」的请求，就已经知道里面有没有同名照片了？</span>
+      <span class="res w">选「正确」，答案「错误」</span><span class="res s">原图 #10</span></summary>
+    <div class="rp-body">
+      <span class="lab">原题复现（逐字）</span>
+      <div class="rp-q">
+        <p>题面前置正文（部分被截断）：「4. 程序带着这份列表再次调用模型。如果目标位置已有同名照片，模型就得想好怎么处理。〔截图截断〕」</p>
+        <p><b>判断题：模型刚提出「查看图片文件夹」的请求，就已经知道里面有没有同名照片了。</b></p>
+        <p>我的选择：正确 ｜ 正确答案：错误</p>
+      </div>
+      <span class="lab">原图解析（逐字）</span>
+      <div class="rp-quote"><span class="src">解析 · 原图 #10</span>请求说的是想查什么。程序还要实际查看文件夹，把文件列表或访问失败的原因交给模型。两种结果会让助手做出不同的决定。</div>
+      <div class="margin-note hand">我的反思：把「发起请求」当成了「获得答案」。还有一个延伸坑：若一次回复同时提出「查看文件夹」和「上传照片」，上传请求发出时模型同样不知道有没有同名文件——防冲突逻辑必须等下一轮才生效。</div>
+    </div>
+  </details>
+
+  <div class="takeaway">
+    <span class="lab">带走的三个要点</span>
+    <ul>
+      <li><b>一张桌子的世界观：</b>消息列表是模型唯一的知识来源；桌上没有的，对模型不存在。</li>
+      <li><b>请求-结果的对账链：</b>一条 assistant 回复可含多个 tool_calls，每个结果凭 <code>tool_call_id</code> 回到桌上；模型永远在<b>下一次调用</b>才读到结果。</li>
+      <li><b>压缩的边界：</b>结构与标识不可动，内容可降级为「预览 + 回读标识」。</li>
+    </ul>
+  </div>
+</section>
+
+<!-- ========== 第 2 讲 ========== -->
+<section class="lec" id="l2">
+  <div class="lec-head">
+    <span class="no">第 2 讲 · LOOP</span>
+    <h2>循环：谁来踩油门，谁来踩刹车</h2>
+    <p class="sub">有了消息列表这张桌子，接下来要回答的是：围着这张桌子，流程怎么转起来、什么时候停。这一讲辨析 Workflow 与 Agent——判据不是「用没用模型」，而是控制权在谁手里。</p>
+  </div>
+
+  <h3>2.1 同一个模型，两种走法</h3>
+  <p>课程用一张对比图把两种设计放在同一个任务（比较文档 A 与 B）下，用的还是<b>同一个模型、同一组工具</b>——差别不在模型能力，而在每一步之后「下一步做什么」由谁决定。</p>
+
+  <div class="diagram">
+    <span class="lab">草图 · 课程原图转录（Workflow 左，Agent 右）</span>
+<pre>                ┌────────────────┐
+                │ 比较A与B         │
+                │ Compare Docs   │
+                └───────┬────────┘
+       ┌────────────────┴─────────────────┐
+┌──────▼──────────────┐        ┌──────────▼───────────┐
+│ 预设流程 Workflow     │        │ 模型决策 Agent         │
+│                     │        │                      │
+│  读取文档 Read Files │        │  当前上下文 Context     │◄──┐
+│        │            │        │         │            │   │
+│        ▼            │        │         ▼            │   │
+│  读取成功? Read OK?  │        │  选择下一步 Next Action │   │ 反馈
+│   否│       │是      │        │   │          │       │   │ Feedback
+│ ┌───▼───┐ ┌────────▼─────┐ │工具请求      │回答     │   │
+│ │异常处理 │ │模型比较       │ │   ▼          ▼       │───┘
+│ │Error  │ │LLM Comparison│ │执行所选工具    │比较结果  │
+│ └───────┘ └──────┬───────┘ │Tool Execution │      │
+│                  ▼         │（读取·检索）           │
+│          比较结果 Comparison│                      │
+└─────────────────────┘      └──────────────────────┘</pre>
+    <p class="cap">左边的菱形「读取成功?」是程序写死的分支；右边同样位置是「选择下一步」，且有一条反馈回路（Feedback）从工具执行结果绕回上下文——<b>有环、且环上的开关由模型拨动</b>，就是 Agent 与 Workflow 的图形化区别。</p>
+  </div>
+
+  <p>课程给的两个定义值得原文记下：<span class="key">围绕目标选择行动、利用反馈持续调整，这种特征常用 Agentic 来形容</span>；<span class="key">系统在目标和约束下自己作决定、自己执行的范围，叫自主性</span>。注意自主性是<b>分维度授予</b>的：旅行助手能自己拟搜索词（动作参数自主），却只能用程序给的「读取文件、搜索网页」两个工具（工具集受限）。</p>
+
+  <p>那什么时候该用哪一种？课程的取舍表述很克制：<b>后续步骤难以提前穷举时，让模型按反馈选择更灵活，代价是多出来的调用和判断失误的风险。</b>步骤可穷举、失败路径已知 → Workflow，省调用、可测试；路径依赖中间结果、无法提前枚举 → Agent。工程上常见「Workflow 为骨架、关键分叉交给模型」的混合结构。</p>
+
+  <h3>2.2 刹车在哪：循环的终止判据是机械的</h3>
+  <p>配套程序把循环拆成三个函数，各自的职责一目了然：</p>
+
+  <pre class="code"><code>call_model  // 把消息和工具说明发给模型，取回模型的输出
+run_tool    // 只认两个已声明的工具，核对参数后执行；出了错也把错误说明交回去
+agent_loop  // 循环本身：调用模型、执行工具、追加结果</code></pre>
+
+  <p><code>agent_loop</code> 每轮只看一个信号——<span class="key">模型这次回复里有没有工具请求</span>。有 → 执行、入账、下一轮；没有 → 视为模型选择直接回答，循环退出。它<b>不判断</b>「回答是否完整」「任务是否达成」。所以模型回一句「请问你计划哪天出发？」（纯澄清反问、不带任何工具请求），循环就正常结束了——哪怕旅客还没拿到行程。循环结束 ≠ 任务成功，退出之后程序层仍可叠加单独的核对（如返程时间、交通依据）。</p>
+
+  <h3>2.3 油门有限额：调用额度与「停在哪」</h3>
+  <p>程序对循环还有第二重约束：<b>额度</b>。在配套程序里，模型默认最多调用 6 次，工具最多执行 8 次，其中实际搜索最多 4 次；达到搜索上限后，模型仍可利用已有材料回答，前提是还有模型调用机会——模型调用与工具执行是<b>两个独立的计数器</b>，先到哪个就停在哪。</p>
+
+  <div class="diagram">
+    <span class="lab">草图 · 额度只剩两次时的任务终点</span>
+<pre>第1次调用 → 模型请求读文件    → 程序执行，结果入账
+第2次调用 → 模型看到文件，请求搜索 → 程序执行搜索，结果入账
+（额度用尽 ✗）
+—— 搜索结果此刻躺在消息列表里，但没有任何「第3次调用」
+   能把它送到模型眼前 → 任务停在这里，程序报出调用超限</pre>
+    <p class="cap">「工具正常返回了」≠「模型看到了」——两者的时间差正好隔一次调用。判断「任务停在哪」，永远以已完成的调用次数为准。</p>
+  </div>
+
+  <details class="replay" id="r-q01">
+    <summary><span class="clip">📎</span><span class="title">回放 5 · 问答题：哪个助手可以自主决定换个关键词再搜一次？为什么？</span>
+      <span class="res s">对照自查</span><span class="res s">原图 #4 #5</span></summary>
+    <div class="rp-body">
+      <span class="lab">原题复现（逐字）</span>
+      <div class="rp-q">
+        <p>两个旅行助手用的是<b>同一个大语言模型和同一套工具</b>。</p>
+        <p>· <b>助手 A（固定工作流）</b>按程序规定的顺序做事。先读旅行资料，再搜索一次，最后生成行程。每一步都会调用模型。</p>
+        <p>· <b>助手 B（智能体循环）</b>每次拿到工具返回的结果后，都由模型决定下一步做什么。</p>
+        <p>第一次搜索后，两个助手都没找到回龙翔桥的公交线路。它们还有足够的调用额度。</p>
+        <p><b>哪个助手可以自主决定换个关键词再搜一次？为什么？</b></p>
+      </div>
+      <span class="lab">参考答案（逐字）</span>
+      <div class="rp-ans self">助手 B 可以。关键在于搜索结束后，<b>谁来决定下一步</b>。（问答自查：核对是否答出「决策权归属」这一关键点）</div>
+      <table class="tbl">
+        <tr><th>比较项</th><th>助手 A</th><th>助手 B</th></tr>
+        <tr><td>谁决定下一步</td><td>程序预先规定</td><td>模型根据搜索结果决定</td></tr>
+        <tr><td>没查到公交线路时</td><td>直接进入生成行程的环节</td><td>可以换个关键词再查、也可以先说明路线还需核实</td></tr>
+      </table>
+      <div class="rp-quote"><span class="src">答案补充 · 原图 #5</span>助手 A 每一步都调用模型，但流程里只安排了一次搜索。如果设计者加上一条「没查到路线就再搜一次」的规则，助手 A 也能重试。这时，重试的条件仍然由程序预定。</div>
+      <div class="margin-note hand">我的反思：最容易被「两个助手都调用了模型」迷惑。A 里模型只是流程中一个个被调用的加工环节，输入输出都被流程框死；B 里模型处在循环的决策位。即便给 A 补一条重试规则，那也是设计时写死的、只对「没查到」一种情况有效；B 的重试是运行时根据任意反馈现场决定。</div>
+    </div>
+  </details>
+
+  <details class="replay" id="r-q02">
+    <summary><span class="clip">📎</span><span class="title">回放 6 · 判断题：助手回复「请问你计划哪天出发？」且没请求工具，循环会正常结束吗？</span>
+      <span class="res w">选「错误」，答案「正确」</span><span class="res s">原图 #12</span></summary>
+    <div class="rp-body">
+      <span class="lab">原题复现（逐字）</span>
+      <div class="rp-q">
+        <p><b>判断题：旅行助手回复「请问你计划哪天出发？」，没有请求任何工具。按本例的程序，循环会正常结束。</b></p>
+        <p>我的选择：错误 ｜ 正确答案：正确</p>
+      </div>
+      <span class="lab">原图解析（逐字）</span>
+      <div class="rp-quote"><span class="src">解析 · 原图 #12</span>程序检查回复里有没有工具请求。旅客还没拿到行程，但这次循环已经正常返回。拿到行程之后，还要单独核对返程时间和交通依据。</div>
+      <div class="margin-note hand">我的反思：我把任务视角当成了程序视角——站在旅客立场，反问一句显然没完成，循环「不该停」；但程序根本没有「任务完成度」的概念，它只认「有无工具请求」这一个结构信号。把结构信号与业务验收分开，是调试 Agent 的基本功。</div>
+    </div>
+  </details>
+
+  <details class="replay" id="r-q06">
+    <summary><span class="clip">📎</span><span class="title">回放 7 · 单选题：只允许调用模型两次，这次任务停在哪儿？</span>
+      <span class="res w">两次作答均选 C，答案 B</span><span class="res s">原图 #2 #9</span></summary>
+    <div class="rp-body">
+      <span class="lab">原题复现（逐字）</span>
+      <div class="rp-q">
+        <p><b>沿用表里的前两次回复。假设程序只允许调用模型两次，搜索工具也正常返回了。这次任务停在哪儿？</b></p>
+        <div class="opt"><span class="k">A</span>读完两份文件，没机会发起搜索<span class="mark g"></span></div>
+        <div class="opt right"><span class="k">B</span>程序已经拿到搜索结果，模型还没读到它们<span class="mark r">✓ 正确答案</span></div>
+        <div class="opt pick"><span class="k">C</span>模型已经换了关键词，正等着第二次搜索<span class="mark w">× 错误（我的选择）</span></div>
+        <div class="opt"><span class="k">D</span>模型已经写好行程<span class="mark g"></span></div>
+        <p>× 回答错误，正确答案是 B（两次作答均选 C）</p>
+      </div>
+      <span class="lab">原图解析（逐字）</span>
+      <div class="rp-quote"><span class="src">解析 · 原图 #2 / #9</span>第一次调用决定读文件，第二次调用决定搜索。工具返回的内容要到第三次调用才能交给模型。这里用完了两次机会，程序会报出调用超限。</div>
+      <div class="margin-note hand">我的反思：我把「模型提出第二次搜索请求」当成了任务终点。但「提出请求」只是发出指令，执行和送达都发生在其后；额度在第 2 次调用耗尽时，C 描述的是一个永远不会到来的状态。</div>
+    </div>
+  </details>
+
+  <div class="takeaway">
+    <span class="lab">带走的三个要点</span>
+    <ul>
+      <li><b>一张判据尺：</b>下一步由程序预先规定 → Workflow；由模型根据反馈决定 → Agent。模型被调用 ≠ 模型在决策。</li>
+      <li><b>终止三要素：</b>① 回复无工具请求；② 达到最大调用次数；③ 程序侧熔断。「循环结束」与「任务成功」是两回事。</li>
+      <li><b>额度是双计数器：</b>模型调用与工具执行分开限额；判断停点以已完成的调用次数为准。</li>
+    </ul>
+  </div>
+</section>
+
+<!-- ========== 第 3 讲 ========== -->
+<section class="lec" id="l3">
+  <div class="lec-head">
+    <span class="no">第 3 讲 · CONTEXT</span>
+    <h2>上下文的账本：预算、组装与压缩</h2>
+    <p class="sub">桌子不能无限大。窗口是「输入 + 输出」共用的总账，程序每次组装输入都是一次重新「策展」：先保必选，再贪心装旧轮次，装不下就熔断。</p>
+  </div>
+
+  <h3>3.1 窗口要预扣两笔「后到账单」</h3>
+  <p>很多人第一次做窗口规划题会只扣输出预算，这正是出题人埋的陷阱。窗口是输入输出<b>共用</b>的，规划初始输入时要预扣两类未来支出：<b>输出预留</b>（保模型的回答有地方写）和<b>工具返回预留</b>（保下一次调用时新入账的工具结果不会把历史挤爆）。</p>
+
+  <div class="diagram">
+    <span class="lab">例题演算 · 窗口 16000</span>
+<pre>初始输入上限 = 窗口 − 输出预留 − 工具返回预留
+            = 16,000 − 4,000 − 3,000
+            = 9,000        ← 只扣输出会得到陷阱答案 12,000</pre>
+  </div>
+
+  <h3>3.2 单次组装：必选层先行，可选层贪心</h3>
+  <p>每次组装输入，内容天然分两层。<b>必选层</b>是「本轮能否工作」的底线：系统规则和工具说明（决定行为）、当前任务与已确认约束（决定目标）、本轮刚拿到的工具结果（最新事实）——三者缺一不可，不可裁剪。<b>可选层</b>是历史旧轮次，不按「重要性」而按<b>时间邻近性</b>排序——最近的对话与当前意图相关性最高，所以从近到远贪心装入，装不下就停。</p>
+
+  <div class="diagram">
+    <span class="lab">例题演算 · 预算 3,000 的两级装箱</span>
+<pre>必选层（不可裁剪）：
+  系统规则和工具说明        500
+  当前任务和已确认约束      300
+  本轮刚拿到的工具结果    1,200
+  ────────────────────────────
+  小计                  2,000   剩余预算 1,000
+
+可选层（从近到远贪心）：
+  上一轮对话    800  → 装入，剩 200
+  更早一轮对话  600  → 放不下，停止
+  ────────────────────────────
+  最终共用 2,800 Token
+
+预算若只有 1,500：必选层本身已超支，
+即使舍弃所有旧对话也不够 → 程序停止提交（ContextBudgetExceeded），
+此时请求还没发出去。</pre>
+    <p class="cap">预算不足时放弃所有旧对话也无济于事——必选层是底线。宁可失败得明确（熔断报错），也不要发出残缺的必选层让模型在幻觉中工作。</p>
+  </div>
+
+  <h3>3.3 组装器的四步流水线</h3>
+  <p>把上面的规则固化成 <code>ContextBuilder.build</code> 的四个步骤，它们之间是严格的<b>数据依赖链</b>：</p>
+  <ol>
+    <li><b>分轮</b>——以用户消息为界，把完整历史分成一轮一轮。不先分轮，就无从区分「本轮内容」（必选）与「旧轮次」（可选），后续预算没有作用对象。</li>
+    <li><b>估算必选总长度</b>——系统规则、任务状态、本轮内容和工具说明先算；放不下就直接熔断停止（对应 <code>ContextBudgetExceeded</code>），必选没落地之前碰可选是白做功。</li>
+    <li><b>从近到远补旧轮次</b>——最近的一轮旧交互先精简、再试着加进来；超预算就停。</li>
+    <li><b>按时序拼成 view</b>——装入是「从近到远」，输出必须<b>按原来的时间顺序</b>还原：旧轮在前、本轮在后。装入顺序与输出顺序相反，是最隐蔽的一步。</li>
+  </ol>
+
+  <h3>3.4 归档与回读：能取回 ≠ 放得下</h3>
+  <p>长正文先归档、需要时再读回来，是省预算的标配。但「取回」发生在<b>工具执行层</b>（归档可访问、权限正常就能拿到），「放回」发生在<b>组装层</b>（回读的原文同样计入输入预算，太长时组装器照样拒绝提交）。<span class="key">能取回和放得下是两件事。</span>特殊通道（如 <code>recover</code>）为了放下完整原文会临时放宽自己的上限，那是特权，不是默认装配线的常态——「总能放回默认上限」这类全称断言，基本都是错的。</p>
+
+  <details class="replay" id="r-q10">
+    <summary><span class="clip">📎</span><span class="title">回放 8 · 单选题：窗口 16000，输出预留 4000、工具返回预留 3000，初始输入最多放多少？</span>
+      <span class="res r">答对（A：9000）</span><span class="res s">原图 #16 底部</span></summary>
+    <div class="rp-body">
+      <span class="lab">原题复现（逐字）</span>
+      <div class="rp-q">
+        <p><b>某个模型的窗口是 16000 Token，输入和输出共用。你给输出预留 4000，再给下一次工具返回留 3000。初始输入最多放多少 Token？</b></p>
+        <div class="opt right"><span class="k">A</span>9000<span class="mark r">✓ 正确答案（我的选择，回答正确）</span></div>
+        <div class="opt"><span class="k">B</span>16000<span class="mark g"></span></div>
+        <div class="opt"><span class="k">C</span>12000<span class="mark g"></span></div>
+        <div class="opt"><span class="k">D</span>13000<span class="mark g"></span></div>
+        <p>✓ 回答正确</p>
+      </div>
+      <span class="lab">原图解析（逐字）</span>
+      <div class="rp-quote"><span class="src">解析 · 原图 #16</span>1. 预留输出后，输入上限为 16,000 − 4,000 = 12,000。2. 再减去给工具返回预留的空间，首次输入最多用 12,000 − 3,000 = 9,000 个 Token。</div>
+      <div class="margin-note hand">我的复盘：这道对了。C（12000）正是只扣输出、忘了工具返回的陷阱答案——两笔「后到账单」都要预扣。</div>
+    </div>
+  </details>
+
+  <details class="replay" id="r-q09">
+    <summary><span class="clip">📎</span><span class="title">回放 9 · 问答题：输入预算 3,000 Token，能放进哪几轮旧对话？预算降到 1,500 呢？</span>
+      <span class="res s">对照自查</span><span class="res s">原图 #15 #16</span></summary>
+    <div class="rp-body">
+      <span class="lab">原题复现（逐字）</span>
+      <div class="rp-q">
+        <p><b>假设输入预算是 3,000 个 Token。旧对话已经精简过了，每项长度如下。</b></p>
+        <table class="tbl">
+          <tr><th>内容</th><th>估算 Token 数</th></tr>
+          <tr><td>系统规则和工具说明</td><td>500</td></tr>
+          <tr><td>当前任务和旅客已确认的约束</td><td>300</td></tr>
+          <tr><td>本轮刚拿到的工具结果</td><td>1,200</td></tr>
+          <tr><td>上一轮对话</td><td>800</td></tr>
+          <tr><td>更早一轮对话</td><td>600</td></tr>
+        </table>
+        <p><b>这能放进哪几轮旧对话？如果预算降到 1,500，又会怎样？</b></p>
+      </div>
+      <span class="lab">参考答案（逐字）</span>
+      <div class="rp-ans self">1. 必选内容共用 500 + 300 + 1,200 = 2,000 个 Token。<br>2. 剩下 1,000，足够放入上一轮对话。用掉 800 后还剩 200。<br>3. 更早一轮需要 600，放不下。最后共用 2,800 个 Token。<br>预算只有 1,500 时，必选内容本身就放不下。即使舍弃所有旧对话也不够，程序会停止提交。</div>
+      <div class="rp-quote"><span class="src">课文补充 · 原图 #16</span>配套程序用 <code>ContextBudgetExceeded</code> 表示必选内容已经超出预算。这时请求还没发出去。</div>
+      <div class="margin-note hand">我的自查要点：是否答出「必选/可选分层」与「近到远贪心」两个机制，以及 1,500 情形下的熔断结论。易漏点：工具说明虽随请求重复发送，但它是必选层——砍掉它模型会拒绝或错误调用，精简它属于 prompt 工程的权限，不属于组装器。</div>
+    </div>
+  </details>
+
+  <details class="replay" id="r-q11">
+    <summary><span class="clip">📎</span><span class="title">回放 10 · 排序题：把 ContextBuilder.build 组装一次输入的步骤排成正确顺序</span>
+      <span class="res w">排对 1/4</span><span class="res s">原图 #17 #20</span></summary>
+    <div class="rp-body">
+      <span class="lab">原题复现（逐字）</span>
+      <div class="rp-q">
+        <p><b>把 <code>ContextBuilder.build</code> 组装一次输入的步骤排成正确的顺序。</b></p>
+        <div class="opt"><span class="k">1</span>以用户消息为界，把完整历史分成一轮一轮<span class="mark r">✓ 位置对</span></div>
+        <div class="opt"><span class="k">2</span>从最近的一轮旧交互开始，精简后试着加进来<span class="mark w">× 应在第 3 位</span></div>
+        <div class="opt"><span class="k">3</span>没有更早的历史或再加就超预算时停止，按原来的顺序拼成 view<span class="mark w">× 应在第 4 位</span></div>
+        <div class="opt"><span class="k">4</span>估算系统规则、任务状态、本轮内容和工具说明的总长度<span class="mark w">× 应在第 2 位</span></div>
+        <p>× 排对了 1 个位置，共 4 个（原图 #17、#20 为同一题）</p>
+      </div>
+      <span class="lab">我的作答 vs 正确顺序</span>
+      <div class="rp-ans wrong">我的排序 1→2→3→4 ｜ 正确顺序 <b>1→4→2→3</b>（分轮 → 估必选 → 近到远补旧轮 → 按原序拼 view）</div>
+      <span class="lab">原图解析（逐字）</span>
+      <div class="rp-quote"><span class="src">解析 · 原图 #17 / #20</span>先分轮才知道哪些是本轮、哪些是旧轮次；必选部分要先算，放不下就直接停止；放得下才从近到远补旧轮次，超预算就停，最后按原顺序输出。</div>
+      <div class="margin-note hand">我的反思：忽略了「必选先行」的依赖链——先装可选再算必选，一旦必选超支，已装入的旧轮次还得倒出来。还有最隐蔽的一步：装入从近到远，输出却要按时间正序，一进一出方向相反。</div>
+    </div>
+  </details>
+
+  <details class="replay" id="r-q12">
+    <summary><span class="clip">📎</span><span class="title">回放 11 · 判断题：recover 成功取回了原文，说明取回的原文总能放回第 2 步默认的 4500 输入上限里</span>
+      <span class="res w">选「正确」，答案「错误」</span><span class="res s">原图 #22</span></summary>
+    <div class="rp-body">
+      <span class="lab">原题复现（逐字）</span>
+      <div class="rp-q">
+        <p><b>判断题：<code>practice.py recover</code> 成功取回了原文，说明取回的原文总能放回第 2 步默认的 4500 输入上限里。</b></p>
+        <p>我的选择：正确 ｜ 正确答案：错误</p>
+      </div>
+      <span class="lab">原图解析（逐字）</span>
+      <div class="rp-quote"><span class="src">解析 · 原图 #22</span><code>recover</code> 为了放下完整原文，把输入上限临时放宽到了 12000。回读的原文同样要进预算，太长时组装器照样会拒绝提交；能取回和放得下是两件事。</div>
+      <div class="margin-note hand">我的反思：获取能力与承载能力分属不同层。「能拿到 X」推不出「能装下 X」——同类陷阱还有「能搜索到 ≠ 上下文装得下」。见到「总能 / 总是 / 一定」这类全称量词要拉响警报。</div>
+    </div>
+  </details>
+
+  <div class="takeaway">
+    <span class="lab">带走的三个要点</span>
+    <ul>
+      <li><b>完整预算流水线：</b>窗口规划（扣输出 + 工具返回）→ 分轮 → 必选层预算 → 近到远补旧轮 → 超预算熔断 → 按时序拼 view。任何组装/预算题都按这条线走一遍。</li>
+      <li><b>必选层是底线：</b>规则 + 状态 + 本轮工具结果缺一不可；预算不足时熔断（<code>ContextBudgetExceeded</code>），请求根本不发出。</li>
+      <li><b>两层闸门分开验：</b>取回（工具层）与放回（组装层）互不证明。</li>
+    </ul>
+  </div>
+</section>
+
+<!-- ========== 第 4 讲 ========== -->
+<section class="lec" id="l4">
+  <div class="lec-head">
+    <span class="no">第 4 讲 · CACHE</span>
+    <h2>快与省：KV 缓存与前缀缓存</h2>
+    <p class="sub">上下文越长，推理越贵。缓存的各类优化各有自己的作用边界——先问一句「它优化的是哪一段、记在哪笔账上」，再谈省了多少。</p>
+  </div>
+
+  <h3>4.1 推理的两段式：Prefill 与 Decode</h3>
+  <p>LLM 生成一次回答分两个阶段：<b>预填充（Prefill）</b>——每次开始时对<b>整段输入</b>做一次并行前向计算，为所有位置生成 K、V，算力密集；<b>解码（Decode）</b>——之后逐 token 步进生成，访存密集。理解了这两段，很多「数字对不上」的题就通了。</p>
+
+  <div class="trapbox"><span class="lab">⚠ 一个经典的数字张力</span>
+    前缀从 128 增至 512，复用 KV 后<b>单步中位耗时只增加 11.6 毫秒</b>，<b>总时长却多了一秒多</b>——为什么？
+    因为单步中位量的是 Decode 步进（KV 复用后历史直接读取，近乎免费），而总时长包含 Prefill：
+    <span class="key">每次开始都要处理整段输入，前缀变长首先加重预填充</span>；复用 KV 省的是「后续解码时重复计算历史」，不是「本次开始时的整段预填充」。
+    <b>KV 复用优化的是「继续生成」的成本，不是「开始处理」的成本。</b>
+  </div>
+
+  <h3>4.2 KV 缓存有多大：一个必须背下的公式</h3>
+  <p>省下计算，代价是存储。按层保留全部历史 K、V 时，缓存数值占的字节数这样估算（课程原文逐字）：</p>
+
+  <div class="diagram">
+    <span class="lab">公式 · 原图 #19</span>
+    <div style="font-family:Georgia,'Songti SC',serif;font-size:17px;text-align:center;padding:6px 0">
+      M<sub>KV</sub> ≈ 2 × N<sub>batch</sub> × L × T × H<sub>kv</sub> × d<sub>head</sub> × b
+    </div>
+    <p class="cap">N<sub>batch</sub> 是请求数，L 是层数，T 是保留的位置数，H<sub>kv</sub> 是每层的 KV 头数，d<sub>head</sub> 是每头的维度，b 是单个数值的字节数。<b>开头的 2 对应 K 和 V。</b></p>
+  </div>
+
+  <p>基准例：1 个请求保留 8,192 个位置，模型 32 层、每层 8 个 KV 头、每头 128 维、每个数值 2 字节——缓存占用约为 2 × 1 × 32 × 8,192 × 8 × 128 × 2 = 1,073,741,824 字节，正好 1 GiB。做题时先把题眼逐一映射到公式因子：<b>改了几个因子就乘几</b>。「同时处理 4 个请求」映射到 N<sub>batch</sub>，位置数翻倍映射到 T——两个因子相乘，1 GiB × 2 × 4 = 8 GiB。漏掉批量大小，是这类题最常见的翻车点（我就是这么翻的）。</p>
+
+  <div class="trapbox"><span class="lab">⚠ 边界声明（原文）</span>
+    这个数也只是缓存数值本身，<b>不含模型权重、内存碎片和其他运行时开销</b>——实际显存占用只会更大。
+    工程含义：KV 缓存随并发数线性增长，是推理服务显存的主要弹性开销，也是 PagedAttention、KV 量化、GQA 等技术的动机。
+  </div>
+
+  <h3>4.3 前缀缓存 vs 答案缓存：别把两种「命中」混为一谈</h3>
+  <p>连续两次向同一个模型提交开头相同的资料，第二次能省掉开头部分的计算吗？能——但只省计算，不省生成。<b>前缀缓存</b>复用的是相同开头那部分输入的<b>中间计算结果</b>（KV / 编码态），回答仍按这一次的完整输入<b>重新生成</b>，两次回答可能不同；直接返回旧回答的是<b>答案缓存</b>，那是另一种机制，适不适用要看任务和数据的时效。</p>
+
+  <table class="tbl">
+    <tr><th></th><th>前缀缓存（Prefix Cache）</th><th>答案缓存（Response Cache）</th></tr>
+    <tr><td>复用什么</td><td>相同开头部分的中间计算结果</td><td>整条最终回答</td></tr>
+    <tr><td>生成过程</td><td>仍按本次完整输入重新生成</td><td>不生成，直接返回旧答案</td></tr>
+    <tr><td>两次结果</td><td>可能不同（采样随机性保留）</td><td>完全相同</td></tr>
+    <tr><td>适用条件</td><td>输入有稳定公共前缀</td><td>任务与数据时效允许复用</td></tr>
+  </table>
+
+  <div class="keybox"><span class="lab">⭐ 工程实践提示</span>
+    把稳定的系统提示、工具说明放在输入最前面，可变内容靠后，可最大化前缀缓存命中率——即「前缀稳定性」原则。
+    与 4.1 呼应：命中的那部分 = Prefill 阶段被跳过的计算；未命中的新增尾部仍要 Prefill + 全程 Decode。
+  </div>
+
+  <details class="replay" id="r-q13">
+    <summary><span class="clip">📎</span><span class="title">回放 12 · 问答题：前缀从 128 增至 512，复用 KV 后单步只增 11.6ms，总时长为何多了一秒多？</span>
+      <span class="res s">对照自查</span><span class="res s">原图 #19</span></summary>
+    <div class="rp-body">
+      <span class="lab">原题复现（逐字）</span>
+      <div class="rp-q"><p><b>在这次记录里，前缀从 128 增至 512。复用 KV 后，单步中位耗时只增加了 11.6 毫秒，为什么总时长却增加了一秒多？</b></p></div>
+      <span class="lab">参考答案（逐字）</span>
+      <div class="rp-ans self">总时长包含预填充。每次开始时都要处理整段输入，前缀变长会增加这部分工作量。复用 KV 节省的是后续解码时重复计算历史的开销。</div>
+      <div class="margin-note hand">我的自查要点：是否点出「单步 = Decode 口径、总时长含 Prefill 口径」。易错直觉：看到单步只增 11.6ms 就以为总时长也只多十几毫秒——中位数掩盖了 Prefill 的长尾，且总时长按请求而非按步累计。</div>
+    </div>
+  </details>
+
+  <details class="replay" id="r-q14">
+    <summary><span class="clip">📎</span><span class="title">回放 13 · 单选题：位置数改 16384、同时处理 4 个请求，KV 缓存大约占多少？</span>
+      <span class="res w">选 B（2 GiB），答案 D（8 GiB）</span><span class="res s">原图 #28</span></summary>
+    <div class="rp-body">
+      <span class="lab">原题复现（逐字）</span>
+      <div class="rp-q">
+        <p><b>沿用上面的配置（32 层、每层 8 个 KV 头、每头 128 维、每个数值 2 字节），把保留的位置数改成 16384，同时处理 4 个请求。按公式估算，KV 缓存大约占多少？</b></p>
+        <div class="opt"><span class="k">A</span>1 GiB<span class="mark g"></span></div>
+        <div class="opt pick"><span class="k">B</span>2 GiB<span class="mark w">× 错误（我的选择）</span></div>
+        <div class="opt"><span class="k">C</span>4 GiB<span class="mark g"></span></div>
+        <div class="opt right"><span class="k">D</span>8 GiB<span class="mark r">✓ 正确答案</span></div>
+        <p>× 回答错误，正确答案是 D</p>
+      </div>
+      <span class="lab">原图解析（逐字）</span>
+      <div class="rp-quote"><span class="src">解析 · 原图 #28</span>8192 个位置、1 个请求是 1 GiB。位置数翻倍到 16384，变成 2 GiB。请求数再乘以 4，就是 8 GiB。只算到 2 GiB 是漏了批量大小。这个数也只是缓存数值本身，不含模型权重、内存碎片和其他运行时开销。</div>
+      <div class="margin-note hand">我的反思：只追了位置数、漏了批量大小——「同时处理 4 个请求」就是 N<sub>batch</sub> 的题眼，每个请求各持一份独立 KV 缓存。口诀：2（K/V）× 批 × 层 × 位 × KV头 × 头维 × 字节，先映射再相乘。</div>
+    </div>
+  </details>
+
+  <details class="replay" id="r-q15">
+    <summary><span class="clip">📎</span><span class="title">回放 14 · 判断题：前缀缓存命中时，服务复用的是计算结果，回答仍按这一次的完整输入重新生成</span>
+      <span class="res r">答对（选「正确」）</span><span class="res s">原图 #29</span></summary>
+    <div class="rp-body">
+      <span class="lab">原题复现（逐字）</span>
+      <div class="rp-q">
+        <p><b>判断题：前缀缓存命中时，服务复用的是相同开头那部分输入的计算结果，回答仍按这一次的完整输入重新生成。</b></p>
+        <p>我的选择：正确 ｜ 正确答案：正确 ✓ 回答正确</p>
+      </div>
+      <span class="lab">原图解析（逐字）</span>
+      <div class="rp-quote"><span class="src">解析 · 原图 #29</span>前缀缓存只省掉相同开头部分的编码计算，模型仍按这一次的完整输入重新生成回答，两次回答可能不同。直接返回旧回答的是答案缓存，那是另一种机制，适不适用要看任务和数据的时效。</div>
+      <div class="margin-note hand">我的复盘：这道对了。命中的那部分只是 Prefill 被跳过的计算，结尾（新增部分）不同，回答自然要重新生成；「缓存命中但答案变了」的困惑来自把两种缓存混为一谈。</div>
+    </div>
+  </details>
+
+  <div class="takeaway">
+    <span class="lab">带走的三个要点</span>
+    <ul>
+      <li><b>先问口径：</b>任何缓存/耗时数字，先确认它量的是 Prefill 还是 Decode、单步还是总账。</li>
+      <li><b>公式先映射再相乘：</b>2 × 批 × 层 × 位 × KV头 × 头维 × 字节；「同时 N 个请求」= N<sub>batch</sub> 题眼。</li>
+      <li><b>两种缓存分开记：</b>前缀缓存省计算不省生成；答案缓存省生成但有时效前提。</li>
+    </ul>
+  </div>
+</section>
+
+<!-- ========== 第 5 讲 ========== -->
+<section class="lec" id="l5">
+  <div class="lec-head">
+    <span class="no">第 5 讲 · RETRIEVAL</span>
+    <h2>找资料这件事：BM25、RRF 与「分高≠可靠」</h2>
+    <p class="sub">上下文里的「本轮事实」常常来自检索。检索有两个经典考点：分数的语义边界，以及多路结果的融合方式。</p>
+  </div>
+
+  <h3>5.1 BM25 分数是「一次查询内的排行榜刻度」</h3>
+  <p>BM25 的分值由词频、逆文档频率、文档长度归一化等项叠加而成，<b>量纲随查询与语料分布浮动</b>：查询「地铁」命中一堆含「地铁」的段落时分数天然偏高，换个查询，同一个库、同一段落的分数就完全不同。所以 12.3 与 6.1 之间不存在公共标尺——<span class="key">跨查询比较 BM25 分数的绝对值，如同比较两场考试各自按不同权重打出的原始分。</span></p>
+  <p>课程给出的正确评估路径是两步：<b>① 先看内容效度</b>——命中的正文能不能回答这个问题（哪怕分数低，答得准就是好检索）；<b>② 再看名次</b>——同样含有「地铁」的段落，讲的可能是苏州，排序靠前不等于答对了城市。</p>
+
+  <div class="trapbox"><span class="lab">⚠ 记忆锚点</span>
+    BM25 分数是「一次查询内的相对匹配程度」，不是正确的概率，也不能跨问题比较大小。
+    凡涉及跨查询比较分数绝对值的说法，一律存疑。实践中评估检索用 Recall@K / MRR / nDCG 等以标注答案为基准的指标。
+  </div>
+
+  <h3>5.2 RRF：名次的融合，不是分数的融合</h3>
+  <p>正因为 BM25 分数跨查询不可比，RRF（倒数排名融合）才刻意<b>只用名次、不用原始分数</b>——名次在各自查询内有序且可比，是更稳健的融合信号。公式：</p>
+
+  <div class="diagram">
+    <span class="lab">例题演算 · k = 1，两路检索</span>
+<pre>score(d) = Σ 每一路 1 / (k + rank)
+
+甲：只在词项检索排第一 → 1/(1+1)        = 1/2  ≈ 0.500
+乙：两路都排第二       → 1/(1+2) × 2    = 2/3  ≈ 0.667   ← 乙更高
+
+直觉陷阱：甲有一个「第一名」，乙「只是两个第二名」。
+RRF 用倒数而非线性刻度，恰恰抑制单路冠军的溢价、奖励多路一致——
+被多路独立召回的文档更可能真正相关：「一致性 &gt; 极值」。</pre>
+    <p class="cap">k 是平滑常数：压平排名间的分差、降低头部名次的权重集中度。k 越大，名次间分差越小，多路一致性越占主导。</p>
+  </div>
+
+  <details class="replay" id="r-q16">
+    <summary><span class="clip">📎</span><span class="title">回放 15 · 判断题：问题甲 BM25 最高分 12.3、问题乙 6.1，说明甲的检索结果更可靠</span>
+      <span class="res w">选「正确」，答案「错误」</span><span class="res s">原图 #23</span></summary>
+    <div class="rp-body">
+      <span class="lab">原题复现（逐字）</span>
+      <div class="rp-q">
+        <p>前置正文：「BM25 分数只表达一次查询内的相对匹配程度，不是正确的概率。评估检索先看命中的正文能不能回答问题，再看名次：同样含有『地铁』的段落，讲的可能是苏州。」</p>
+        <p><b>判断题：问题甲检索到的最高 BM25 分数是 12.3，问题乙是 6.1，说明问题甲的检索结果更可靠。</b></p>
+        <p>我的选择：正确 ｜ 正确答案：错误</p>
+      </div>
+      <span class="lab">原图解析（逐字）</span>
+      <div class="rp-quote"><span class="src">解析 · 原图 #23</span>BM25 分数只反映某一次查询里各片段之间的相对匹配程度，不是正确的概率，也不能跨问题比较大小。判断检索好不好，要看命中的正文能不能回答这个问题。</div>
+      <div class="margin-note hand">我的反思：又一次栽在全称推断上——把「单次查询内的相对刻度」误当成了「跨查询的正确率温度计」。以后凡是跨查询比较分数绝对值的选项，先默认它是错的，再找反例验证。</div>
+    </div>
+  </details>
+
+  <details class="replay" id="r-q17">
+    <summary><span class="clip">📎</span><span class="title">回放 16 · 单选题：k=1，甲只在词项检索排第一、乙在两路都排第二，RRF 谁的融合分更高？</span>
+      <span class="res w">选 A（甲更高），答案 C（乙更高）</span><span class="res s">原图 #24</span></summary>
+    <div class="rp-body">
+      <span class="lab">原题复现（逐字）</span>
+      <div class="rp-q">
+        <p><b>这次改用 k = 1。甲只在词项检索里排第一，乙在两路都排第二。按倒数排名融合（RRF）谁的融合分更高？</b></p>
+        <div class="opt pick"><span class="k">A</span>甲更高<span class="mark w">× 错误（我的选择）</span></div>
+        <div class="opt"><span class="k">B</span>一样高<span class="mark g"></span></div>
+        <div class="opt right"><span class="k">C</span>乙更高<span class="mark r">✓ 正确答案</span></div>
+        <div class="opt"><span class="k">D</span>无法判断<span class="mark g"></span></div>
+        <p>× 回答错误，正确答案是 C</p>
+      </div>
+      <span class="lab">原图解析（逐字）</span>
+      <div class="rp-quote"><span class="src">解析 · 原图 #24</span>甲得 1/(1+1) = 1/2。乙在两路各得 1/(1+2)，合计 2/3，所以乙更高。</div>
+      <div class="margin-note hand">我的反思：把「第一名」当成了护城河。见到「多路排名融合」题，先怀疑单路冠军，动手算 1/(k+rank) 再下结论——倒数刻度天然偏袒一致性。</div>
+    </div>
+  </details>
+
+  <div class="takeaway">
+    <span class="lab">带走的三个要点</span>
+    <ul>
+      <li><b>分数有辖区：</b>BM25 只在单次查询内有序，跨查询比较绝对值无意义；评估看「命中正文能否回答问题」。</li>
+      <li><b>RRF 只用名次：</b>score = Σ 1/(k+rank)；一致性压倒极值，单路冠军常输给双路第二。</li>
+      <li><b>两题互为因果：</b>正因为分数不可跨查询比，融合才设计成只用名次。</li>
+    </ul>
+  </div>
+</section>
+
+<!-- ========== 第 6 讲 ========== -->
+<section class="lec" id="l6">
+  <div class="lec-head">
+    <span class="no">第 6 讲 · STATE</span>
+    <h2>会变的约束：任务状态、修订与撤回</h2>
+    <p class="sub">旅客会改主意：先说走三公里，又改成两公里，最后干脆撤回。状态怎么记、怎么读、怎么撤——这一讲的答案让人意外地「数据库」，但每一步都对应一个会做错的直觉。</p>
+  </div>
+
+  <h3>6.1 修订历史是追加式的，删除 ≠ 撤销</h3>
+  <p>约束的确认与修改不走「覆盖写」，而是<b>追加式（append-only）记录</b>：确认三公里 → 修订为两公里 → 撤回（空值）。读取当前偏好时「取每个字段最新的一条」。于是有一个反直觉的结论：<b>删掉「2 公里」这条记录，不是撤销了 2 公里的限制，而是让时间倒退一步</b>——「3 公里」重新成为最新值，一个已被旅客撤销的限制以「旅客最新确认」的名义复活了。</p>
+  <p>表达「意图消失」的正确方式，是<b>追加一条空值记录作为撤回哨兵</b>：程序读到最新一条为 null，就知道这项限制已经撤回；前两条记录原样保留——它们记录的是「过去确认过什么」，是历史，不是现状。这就是 Event Sourcing 的思路：<span class="key">状态 = 事件序列的折叠；改变「意图」靠追加否定事件，而不是删除历史事件。</span></p>
+
+  <h3>6.2 读到 null 不是报错，是「没有这个要求了」</h3>
+  <p>承接上一节，读取逻辑分两步：先按修订号选出每个字段<b>最新的一条</b>，再判断它<b>是不是撤回</b>。三条记录 3.0 → 2.0 → null，最新是 null，步行上限就不再作为有效要求返回——既不是报错，也不是回退旧值。<code>null</code> 在这套体系里不是「缺数据」，而是<b>有语义的哨兵值：该要求已被旅客主动撤回</b>。程序员见到 null 就想 NPE 的本能，在这里要按下。</p>
+  <p>还有一句容易被忽略的关键设计：<b>只有组装输入时会带上撤回标记</b>。模型可能在旧对话里见过「步行 3 公里 / 2 公里」的确认，如果不把撤回事实写进上下文，它可能在规划时把废弃限制从旧对话里「捡」回来——撤回必须对模型的记忆免疫。</p>
+
+  <h3>6.3 改了存储，不等于模型看到了新值</h3>
+  <p>课程在「理解上下文」一章里反复敲的一根钉子：<b>组装好的消息是快照</b>。假如上午确认的兴趣是茶文化，下午改成了历史建筑，上午已经组装好的消息不会跟着变；要让新要求生效，程序得在<b>下一次调用前刷新输入</b>。存储与输入是解耦的两件事，中间隔着一道「组装」工序。</p>
+
+  <div class="trapbox"><span class="lab">⚠ 行为归因的纪律</span>
+    判断 Agent「是否采纳了某信息」，不能看输出猜内部状态，要沿证据链验证：
+    <b>① 新会话带入的兴趣（输入端）→ ② 推荐理由（模型的解释）→ ③ 指南原文（外部事实）</b>，三者能对上才算数。
+    单次输出受采样随机性、上下文组成、历史残留等多因素影响，不具备状态证明力。
+  </div>
+
+  <details class="replay" id="r-q18">
+    <summary><span class="clip">📎</span><span class="title">回放 17 · 问答题：没写撤回记录、只删掉「2 公里」那一条，下一次按最新记录规划会怎样？</span>
+      <span class="res s">对照自查</span><span class="res s">原图 #25</span></summary>
+    <div class="rp-body">
+      <span class="lab">原题复现（逐字）</span>
+      <div class="rp-q"><p><b>如果程序没有写入撤回记录，只删掉了「2 公里」这一条，下一次按最新记录规划时会发生什么？</b></p></div>
+      <span class="lab">参考答案（逐字）</span>
+      <div class="rp-ans self">原来的「3 公里」会重新成为最新值。保留前两次确认，再追加一条空值记录，程序就知道这项限制已经撤回了。</div>
+      <div class="rp-quote"><span class="src">配图文字 · 原图 #25</span>确认与保存 Confirm &amp; Store（确认三公里 Confirm 3 km → 写入）｜ 重启后读取 Read after Restart ｜ 修订与撤回 Revise &amp; Retract（改为两公里 Revise to 2 km → 再次确认 → 撤回要求〔空值，表示撤回〕）</div>
+      <div class="margin-note hand">我的自查要点：是否答出「时间倒退」这个反直觉结论。把「数据结构上的删除」当成了「业务语义上的撤销」，是这题的核心陷阱——两者在追加式记录体系里是相反的操作。</div>
+    </div>
+  </details>
+
+  <details class="replay" id="r-q20">
+    <summary><span class="clip">📎</span><span class="title">回放 18 · 单选题：三条记录 3.0、2.0、null，读取当前偏好（不含撤回标记），步行上限是什么？</span>
+      <span class="res w">选 C，答案 D</span><span class="res s">原图 #27</span></summary>
+    <div class="rp-body">
+      <span class="lab">原题复现（逐字）</span>
+      <div class="rp-q">
+        <p><b>前面查到的三条记录是：3.0、2.0、<code>null</code>。现在读取当前偏好（不含撤回标记），步行上限会是什么？</b></p>
+        <div class="opt"><span class="k">A</span>3.0<span class="mark g"></span></div>
+        <div class="opt"><span class="k">B</span>2.0<span class="mark g"></span></div>
+        <div class="opt pick"><span class="k">C</span>报错，因为最新一条是 <code>null</code><span class="mark w">× 错误（我的选择）</span></div>
+        <div class="opt right"><span class="k">D</span>不返回步行上限：最新修订是撤回<span class="mark r">✓ 正确答案</span></div>
+        <p>× 回答错误，正确答案是 D</p>
+      </div>
+      <span class="lab">原图解析（逐字）</span>
+      <div class="rp-quote"><span class="src">解析 · 原图 #27</span>读取时先按修订号选出每个字段最新的一条，再判断它是不是撤回；最新的是 null，步行上限就不再作为有效要求返回。前两条仍保留在表里，记录的是「过去确认过什么」。只有组装输入时会带上撤回标记，提醒模型不要从旧对话里把限制捡回来。</div>
+      <div class="margin-note hand">我的反思：见到 null 就想报错，是程序员的肌肉记忆；但在业务语义层，null 可以是「显式撤销」的合法状态。回放 17 的「删除陷阱」与本题的「null 正解」是同一枚硬币的两面。</div>
+    </div>
+  </details>
+
+  <details class="replay" id="r-q19">
+    <summary><span class="clip">📎</span><span class="title">回放 19 · 问答题：另一次运行两次都推荐了同一个地方，能据此断定助手忘了新兴趣吗？</span>
+      <span class="res s">对照自查</span><span class="res s">原图 #26</span></summary>
+    <div class="rp-body">
+      <span class="lab">原题复现（逐字）</span>
+      <div class="rp-q"><p><b>假如另一次运行两次都推荐了同一个地方，能据此断定助手忘了新兴趣吗？</b></p></div>
+      <span class="lab">参考答案（逐字）</span>
+      <div class="rp-ans self">还不能。同一地点可能既能品茶，又有历史建筑。先看新会话带入的兴趣，再看推荐理由和指南原文能否对得上。反过来，仅凭换了地点也无法证明助手采用了新偏好。</div>
+      <div class="rp-quote"><span class="src">课文原文 · 原图 #26</span>改了存储，不等于模型看到了新值。假如上午确认的兴趣是茶文化，下午改成了历史建筑，上午已经组装好的消息不会跟着变。要让新要求生效，程序得在下一次调用前刷新输入。</div>
+      <div class="margin-note hand">我的自查要点：参考答案是双向否定——「重复推荐」证不了「忘了新兴趣」，「换了地点」也证不了「采用了新偏好」。行为是多种因素叠加的结果，单点观测无法唯一归因。</div>
+    </div>
+  </details>
+
+  <div class="takeaway">
+    <span class="lab">带走的三个要点</span>
+    <ul>
+      <li><b>追加式记录里，删除会拨快时间线，追加否定事件才是撤销。</b></li>
+      <li><b>null 是撤回哨兵，不是异常</b>；且撤回事实要写进组装输入，防模型从旧对话「捡回」废弃限制。</li>
+      <li><b>存储 ≠ 输入：</b>消息是组装时刻的快照，新值要在下一次调用前刷新进上下文。</li>
+    </ul>
+  </div>
+</section>
+
+<!-- ========== 第 7 讲 ========== -->
+<section class="lec" id="l7">
+  <div class="lec-head">
+    <span class="no">第 7 讲 · DEBUG</span>
+    <h2>出问题，先看消息记录：调试方法论</h2>
+    <p class="sub">Agent 出了问题，唯一的「事实通道」是消息记录。这一讲把三道错题串成一本排查手册：额度类异常看计数器，链路类异常看消息对账，语义类问题往证据链深处走。</p>
+  </div>
+
+  <h3>7.1 总纲：两组必须分开的「不等式」</h3>
+  <p>调试 Agent 之前，先把两个最容易混的界线画清：</p>
+  <ul>
+    <li><b>「程序做到的」≠「模型知道的」</b>——程序执行了写盘，不代表模型看到了结果（第 1 讲）；程序知道约束是 5 公里，不代表模型按它规划。</li>
+    <li><b>「执行成功」≠「目标达成」</b>——文件写出来了、工具返回成功了，只证明系统链路通，不证明内容满足要求。</li>
+  </ul>
+
+  <h3>7.2 案例一：说「已保存」，文件却不存在</h3>
+  <p>模型的自然语言「行程已保存」只是文本 token，不具备任何副作用；唯一的执行凭证是<b>带 <code>tool_call_id</code> 的请求 + 对应的结果消息</b>。排查永远从消息记录出发，沿这棵决策树走：</p>
+
+  <div class="diagram">
+    <span class="lab">排查决策树</span>
+<pre>从消息记录找 save 请求（assistant 消息里的 tool_calls）
+├── 找不到请求，只有一句「已保存」
+│     → 核对发给模型的工具清单（tools 参数）里有没有保存工具
+│        没有保存工具 = 模型只能「说」保存，无「手」可执行
+│        → 幻觉式确认：模型嘴上说成功，程序从未执行
+└── 找到请求（记下它的 id）
+      → 找 tool_call_id 相同的 tool 结果消息
+        ├── 结果 = 权限错误 → 检查程序允许写入的位置
+        ├── 结果 = 成功     → 按返回路径打开文件核对行程
+        └── 找不到结果消息  → 先查目标文件和执行记录；
+              此时不能断定写入失败，贸然重试可能覆盖已有内容</pre>
+  </div>
+
+  <p>最隐蔽的一类失败是<b>「没有请求、只有安慰」</b>：工具清单里根本没声明保存工具时，模型无从发起合法请求，「已保存」只是它对意图的语言化——没有报错、没有请求，只有一句让人安心的话。另外记住写操作的特殊性：<b>重试不是幂等安全的</b>——如果第一次写入其实成功了（只是结果消息丢失或路径不对），盲目重试可能用新内容覆盖旧文件。「找不到对应结果」的第一反应是查证，不是重放。</p>
+
+  <h3>7.3 案例二：文件写出来了，行程却不可行</h3>
+  <p>行程写「11:50 离开景点，12:00 回龙翔桥」，格式完好、文件落盘成功——一切「程序可验证」的指标全绿；但两景点间要坐半小时地铁，旅客照着走会迟到。<span class="key">发现这个错误需要的不是执行记录，而是外部事实核查</span>（交通耗时），程序没有这个探针，模型上下文里若也没有，就写得出这种「看起来完美」的行程。</p>
+  <p>所以写操作的验收必须拆两层：<b>系统层</b>（文件在不在、格式对不对，程序可自动核验）与<b>语义层</b>（内容对不对、可行不可行，需要领域事实或人工）。自动化验收止步于系统层；补语义校验的常见手段，是把约束作为结构化任务状态注入并要求模型自检，或用第二个模型 / 规则引擎独立复核。</p>
+
+  <h3>7.4 案例三：约束送达了，产出却违规——调试漏斗</h3>
+  <p>输入 <code>/walk 5</code> 后请求里 <code>walk_km_per_day</code> 已是 5.0，文件也是本轮刚写的，可 itinerary.md 里有一天要走 6 公里——查什么？先把调试漏斗摆出来：</p>
+
+  <div class="diagram">
+    <span class="lab">调试漏斗 · 题干每给出一个事实，就先关掉一层的门</span>
+<pre>① 传输层：约束送达了吗？      → 题干已说「请求里 walk_km_per_day 已是 5.0」✓ 关门
+② 组装层：上下文装全了吗？    → 文件是本轮产出，无旧版本混淆            ✓ 关门
+③ 生成层：模型怎么用这些信息的？ → 只剩这里可查
+④ 内容层：每段数据有依据吗？   → 逐段核对
+
+→ 答案：核对路线安排、各段距离的来源和步行总量（有没有漏算）</pre>
+  </div>
+
+  <p>我在这题选了「约束没写进任务状态」——但题干明明已给出「下一次请求里当前约束已是 5.0」，传输层早就验完了。<b>先核对题干给过的事实，再决定排查方向</b>，是做诊断题的第一步；见到「产出违反约束」就本能怀疑「约束没传到」，是把漏斗的顺序用反了。</p>
+
+  <details class="replay" id="r-q21">
+    <summary><span class="clip">📎</span><span class="title">回放 20 · 问答题：助手回复「行程已保存」却找不到文件，怎样从消息记录里查出原因？</span>
+      <span class="res s">对照自查</span><span class="res s">原图 #6</span></summary>
+    <div class="rp-body">
+      <span class="lab">原题复现（逐字）</span>
+      <div class="rp-q"><p><b>假设你正在给旅行助手加保存功能。助手回复「行程已保存」，你却找不到文件。怎样从消息记录里查出原因？</b></p></div>
+      <span class="lab">参考答案（逐字，含全部排查分支）</span>
+      <div class="rp-ans self">先找模型有没有发出保存请求。若只有一句「已保存」，先核对发给模型的工具清单里有没有保存工具。<br>找到请求后，记下它的 <code>id</code>，再找 <code>tool_call_id</code> 相同的结果。<br>· 返回权限错误时，检查程序允许写入的位置。<br>· 返回成功时，按返回的路径打开文件，核对行程。<br>· 找不到对应结果时，先检查目标文件和执行记录。此时还不能断定写入失败，贸然重试可能覆盖已有内容。</div>
+      <div class="margin-note hand">我的自查要点：参考答案本质是一棵决策树，根节点是「模型有没有真的发出保存请求」。通用排查三问——① 模型发请求了吗（请求层）？② 程序执行了吗、结果是什么（执行层）？③ 结果进消息列表了吗（回填层）？</div>
+    </div>
+  </details>
+
+  <details class="replay" id="r-q22">
+    <summary><span class="clip">📎</span><span class="title">回放 21 · 判断题：旅行助手写出了 answer.md，就可以断定这份行程满足了旅客的全部要求</span>
+      <span class="res w">答错后重做答对</span><span class="res s">原图 #8 #13</span></summary>
+    <div class="rp-body">
+      <span class="lab">原题复现（逐字）</span>
+      <div class="rp-q">
+        <p>题面前置正文（原图 #13）：「最早是第三次。第一次必须留给读取文件来确定任务。第二次必须留给查询景点来确定目标信息。因此只有第三步能有足够的信息来生成一篇合格的行程建议。」</p>
+        <p><b>判断题：旅行助手写出了 <code>answer.md</code>，就可以断定这份行程满足了旅客的全部要求。</b></p>
+        <p><b>第一次作答（原图 #8）：</b>我的选择：正确 ｜ 正确答案：错误 × 回答错误</p>
+        <p><b>重做（原图 #13）：</b>我的选择：错误 ✓ 回答正确</p>
+      </div>
+      <span class="lab">原图解析（逐字）</span>
+      <div class="rp-quote"><span class="src">解析 · 原图 #8 / #13</span>假设行程写着「11:50 离开景点，12:00 回龙翔桥」，两地之间却要坐半小时地铁。程序能正常写出这份行程，旅客照着走却会迟到。</div>
+      <div class="margin-note hand">我的反思：第一次选「正确」，直觉是「文件都写出来了还能有假？」——「产出物存在」是最有欺骗性的成功信号：它同时满足了「看得见摸得着」与「什么都没证明」。与第 1 讲回放 4 对照：那边是「请求 ≠ 结果」，这边是「结果 ≠ 正确」，工具链两端各有一个模型够不到的缺口。</div>
+    </div>
+  </details>
+
+  <details class="replay" id="r-q23">
+    <summary><span class="clip">📎</span><span class="title">回放 22 · 单选题：/walk 5 后刚保存的 itinerary.md 却有一天要走 6 公里，接下来该查什么？</span>
+      <span class="res w">选 A，答案 C</span><span class="res s">原图 #18 #21</span></summary>
+    <div class="rp-body">
+      <span class="lab">原题复现（逐字）</span>
+      <div class="rp-q">
+        <p><b>输入 <code>/walk 5</code> 后，助手发出的下一次请求里，当前约束 <code>walk_km_per_day</code> 已是 5.0。模型成功回复，刚保存的 <code>itinerary.md</code> 却有一天要走 6 公里。接下来该查什么？</b></p>
+        <div class="opt pick"><span class="k">A</span><code>/walk 5</code> 没有写进任务状态<span class="mark w">× 错误（我的选择）</span></div>
+        <div class="opt"><span class="k">B</span>组装输入时把新约束挤掉了<span class="mark g"></span></div>
+        <div class="opt right"><span class="k">C</span>核对路线安排、各段距离的来源和步行总量<span class="mark r">✓ 正确答案</span></div>
+        <div class="opt"><span class="k">D</span>分词器把 5 公里算成了别的数<span class="mark g"></span></div>
+        <p>× 回答错误，正确答案是 C</p>
+      </div>
+      <span class="lab">原图解析（逐字）</span>
+      <div class="rp-quote"><span class="src">解析 · 原图 #18 / #21</span>新要求已随请求送达，文件也是这次刚写的。应核对助手怎样安排路线、哪些路段有距离依据，以及计算总量时有没有漏算。</div>
+      <div class="margin-note hand">我的反思：题干已把传输层（约束 5.0 在请求里）和存储层（文件本轮刚写）两个嫌疑排除，我却还去查 A。诊断题第一步永远是「先核对题干给过的事实，关掉已验完的层」。</div>
+    </div>
+  </details>
+
+  <div class="takeaway">
+    <span class="lab">带走的三个要点</span>
+    <ul>
+      <li><b>排查三问：</b>请求层（发了吗）→ 执行层（做了吗、结果是什么）→ 回填层（结果进消息列表了吗）。</li>
+      <li><b>验收分层：</b>系统层可自动化，语义层要外部事实；「产出物存在」什么都没证明。</li>
+      <li><b>调试漏斗：</b>传输 → 组装 → 生成 → 内容，题干给一个事实就关一层的门，探针只往还开着的层伸。</li>
+    </ul>
+  </div>
+</section>
+
+<!-- ========== 尾声 ========== -->
+<section class="lec" id="end">
+  <div class="lec-head">
+    <span class="no">尾声 · POST MORTEM</span>
+    <h2>我的错因画像</h2>
+    <p class="sub">22 道题收拢成五条错因。每一条都配一句口诀——下次遇到同类题，先默念口诀再动笔。</p>
+  </div>
+
+  <h3>错因一：把「请求」当「结果」</h3>
+  <p>模型提出工具请求 ≠ 拿到执行结果，结果永远在下一次调用才可见。<span class="key">口诀：请求是意图，结果是事实，中间隔着一次调用。</span>相关：回放 2、7、4（排序×2、单选、判断）。</p>
+
+  <h3>错因二：把「执行成功」当「目标达成」</h3>
+  <p>文件写出、工具返回成功，只证明系统链路通，不证明内容满足要求。<span class="key">口诀：系统层验收止于「做没做」，语义层验收才问「对不对」。</span>相关：回放 21、22。</p>
+
+  <h3>错因三：破坏消息结构换取长度</h3>
+  <p>tool 请求与结果必须按 <code>tool_call_id</code> 成组保留，压缩只能压内容、留回读通道。<span class="key">口诀：先压内容，再压轮次，永不碰结构与标识。</span>相关：回放 3。</p>
+
+  <h3>错因四：忽略预算与缓存的统计口径</h3>
+  <p>输出与工具返回要预扣；KV 复用省解码不省预填充；批量大小是 KV 公式的显式因子。<span class="key">口诀：先问「这笔账记在哪一段、哪个因子上」。</span>相关：回放 12、13（8 正确可作模板）。</p>
+
+  <h3>错因五：把「程序怎么写」当「业务语义」</h3>
+  <p>删记录 ≠ 撤销、null 是撤回哨兵不是异常、循环结束 ≠ 任务完成。<span class="key">口诀：数据结构的操作要翻译回业务语义再判断。</span>相关：回放 6、17、18。</p>
+
+  <div class="appendix">
+    <h2>附 · 原图索引（截图 → 回放对照）</h2>
+    <p style="font-size:14.5px;color:var(--faded)">原图文件名前缀均为「微信图片_20261225…」，下表截取关键段。</p>
+    <table class="tbl">
+      <tr><th>原图</th><th>文件名</th><th>归入</th></tr>
+      <tr><td>#1</td><td>…232024_1312</td><td>回放 2（排序·两份文件，第一次作答）</td></tr>
+      <tr><td>#2</td><td>…232036_1313</td><td>回放 7（单选·两次调用，第一次作答）</td></tr>
+      <tr><td>#3</td><td>…232040_1314</td><td>第 2 讲图解（Workflow vs Agent 原图转录）</td></tr>
+      <tr><td>#4 #5</td><td>…232045 / 232049</td><td>回放 5（问答·助手 A/B，两张合并）</td></tr>
+      <tr><td>#6</td><td>…232052_1317</td><td>回放 20（问答·保存排查）</td></tr>
+      <tr><td>#7</td><td>…232054_1318</td><td>回放 1（排序·五条消息）</td></tr>
+      <tr><td>#8</td><td>…232057_1319</td><td>回放 21（判断·answer.md，第一次作答）</td></tr>
+      <tr><td>#9</td><td>…232101_1320</td><td>回放 7（单选·两次调用，第二次作答）</td></tr>
+      <tr><td>#10</td><td>…232104_1321</td><td>回放 4（判断·图片文件夹请求）</td></tr>
+      <tr><td>#11</td><td>…232106_1322</td><td>回放 2（排序·两份文件，第二次作答）</td></tr>
+      <tr><td>#12</td><td>…232108_1323</td><td>回放 6（判断·循环正常结束）</td></tr>
+      <tr><td>#13</td><td>…232110_1324</td><td>回放 21（判断·answer.md，重做答对）</td></tr>
+      <tr><td>#14</td><td>…232112_1325</td><td>回放 3（单选·read-a/read-b）</td></tr>
+      <tr><td>#15 #16</td><td>…232114 / 232117</td><td>回放 9（问答·Token 预算）＋ 回放 8（单选·9000，#16 底部）</td></tr>
+      <tr><td>#17</td><td>…232120_1328</td><td>回放 10（排序·ContextBuilder，第一张）</td></tr>
+      <tr><td>#18</td><td>…232122_1329</td><td>回放 22（单选·/walk 5，第一张）</td></tr>
+      <tr><td>#19</td><td>…232124_1330</td><td>回放 12（问答·前缀 128→512）＋ KV 公式原文</td></tr>
+      <tr><td>#20</td><td>…232131_1333</td><td>回放 10（排序·ContextBuilder，第二张）</td></tr>
+      <tr><td>#21</td><td>…232133_1334</td><td>回放 22（单选·/walk 5，含解析第二张）</td></tr>
+      <tr><td>#22</td><td>…232135_1335</td><td>回放 11（判断·recover 4500）</td></tr>
+      <tr><td>#23</td><td>…232137_1336</td><td>回放 15（判断·BM25）</td></tr>
+      <tr><td>#24</td><td>…232140_1337</td><td>回放 16（单选·RRF）</td></tr>
+      <tr><td>#25</td><td>…232143_1338</td><td>回放 17（问答·撤回记录）</td></tr>
+      <tr><td>#26</td><td>…232145_1339</td><td>回放 19（问答·推荐同一地方）</td></tr>
+      <tr><td>#27</td><td>…232147_1340</td><td>回放 18（单选·null 撤回）</td></tr>
+      <tr><td>#28</td><td>…232126_1331</td><td>回放 13（单选·KV 8GiB）</td></tr>
+      <tr><td>#29</td><td>…232128_1332</td><td>回放 14（判断·前缀缓存）</td></tr>
+    </table>
+  </div>
+</section>
+</main>
+
+<footer>
+  <p>Agent 是怎么干活的 · 错题驱动笔记 · 基于 Datawhale how-agentic 课程练习整理（仅作个人复习用途，题目与解析原文 © 原课程）</p>
+</footer>
+<a class="backtop" href="#toc" title="回到顶部">↑</a>
+
+<script>
+document.querySelectorAll('a[href^="#"]').forEach(function(a){
+  a.addEventListener('click',function(){
+    var id=a.getAttribute('href').slice(1);
+    var t=document.getElementById(id);
+    if(t&&t.tagName==='DETAILS')t.open=true;
+  });
+});
+if(location.hash){
+  var t=document.getElementById(location.hash.slice(1));
+  if(t&&t.tagName==='DETAILS')t.open=true;
+}
+function setAll(open){document.querySelectorAll('details.replay').forEach(function(d){d.open=open;});}
+document.getElementById('expandAll').addEventListener('click',function(){setAll(true);});
+document.getElementById('collapseAll').addEventListener('click',function(){setAll(false);});
+document.querySelectorAll('pre.code code').forEach(function(el){
+  var html=el.innerHTML;
+  html=html.replace(/(&quot;[^&]*?&quot;|"[^"]*"|'[^']*')/g,'<span class="st">$1</span>');
+  html=html.replace(/(\/\/[^\n<]*|#[^\n<]*)/g,'<span class="cm">$1</span>');
+  html=html.replace(/\b(function|return|def|const|let|var|if|else|for|while|class|new|await|async|not|in|is|and|or|True|False|true|false|null|None)\b/g,'<span class="kw">$1</span>');
+  html=html.replace(/\b(\d[\d,._]*)\b/g,'<span class="nu">$1</span>');
+  html=html.replace(/\b([a-zA-Z_]\w*)(\s*\()/g,'<span class="fn">$1</span>$2');
+  el.innerHTML=html;
+});
+</script>
+</body>
+</html>
