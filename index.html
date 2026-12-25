@@ -193,6 +193,96 @@ footer{background:#292524;color:#a8a29e;text-align:center;padding:28px 16px;font
   .rp-body{padding:4px 14px 16px}
 }
 </style>
+<style>
+/* ===== 简约风覆写（v3）===== */
+body{background:#fff;background-image:none;color:#1a1a1a;
+  font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Helvetica Neue",sans-serif;
+  font-size:15.5px;line-height:1.85}
+a{color:#2563eb}
+header.cover{padding:84px 22px 44px}
+header.cover h1{font-size:clamp(28px,5vw,40px);font-weight:700;letter-spacing:.5px}
+header.cover .sub{color:#737373;font-size:15px}
+.cov-meta{margin-top:28px;color:#8a8a8a}
+.cov-meta span:first-child{color:#1a1a1a}
+.ver{color:#c0c0c0;margin-top:36px}
+.cover-rule hr{border-top:1.5px solid #1a1a1a}
+.cover-rule hr:nth-child(2){border-top:1px solid #ececec;margin-top:3px}
+nav.mini{background:rgba(255,255,255,.96);border-bottom:1px solid #ececec}
+nav.mini a{color:#8a8a8a}
+nav.mini a:hover{color:#1a1a1a;background:#f5f5f5;text-decoration:none}
+nav.mini button{color:#8a8a8a;border-color:#ececec;background:#fff}
+.index a{border-bottom:1px solid #f0f0f0;padding:11px 4px}
+.index a:hover{background:#fafafa}
+.index .t{font-weight:600}
+.lec-head h2{background:none;font-weight:700}
+.lec-head .no{color:#8a8a8a;letter-spacing:2px}
+.lec h3{border-left:3px solid #1a1a1a;padding-left:10px}
+.key{background:none;padding:0;font-weight:600;color:#1a1a1a;
+  border-bottom:2px solid #1a1a1a}
+.keybox{background:#fafafa;border:none;border-left:3px solid #1a1a1a;border-radius:0;
+  padding:14px 18px;margin:20px 0}
+.keybox .lab{color:#8a8a8a;letter-spacing:2px}
+.trapbox{background:#fff;border:1px solid #f0f0f0;border-left:3px solid #c94f4f;
+  border-radius:0;padding:14px 18px;margin:20px 0}
+.trapbox .lab{color:#c94f4f;letter-spacing:2px}
+.hand{font-family:inherit;color:#8a8a8a;font-size:14.5px;font-style:normal}
+.margin-note{border-left:2px solid #e5e5e5;padding:4px 16px;margin:20px 0 20px 8px}
+.diagram{background:#fafafa;border:1px solid #f0f0f0;border-radius:8px;
+  box-shadow:none;padding:16px 20px}
+.diagram pre{color:#333;font-size:13px}
+.diagram .cap{border-top:1px solid #f0f0f0;color:#9a9a9a}
+pre.code{background:#f7f7f7;color:#333;border:1px solid #ececec}
+pre.code .kw{color:#a626a4;font-weight:600}
+pre.code .st{color:#4b8b3b}
+pre.code .cm{color:#a3a3a3;font-style:italic}
+pre.code .fn{color:#3d74d6}
+pre.code .nu{color:#b76b01}
+code{background:#f5f5f5;color:#b3305c;padding:1px 6px;border-radius:4px}
+.diagram code,pre.code code{background:none;color:inherit;padding:0}
+table.tbl{background:#fff}
+.tbl th{background:#fafafa;font-weight:600}
+.tbl th,.tbl td{border-color:#ececec}
+details.replay{border:1px solid #ececec;border-radius:8px;box-shadow:none}
+details.replay summary{color:#555;font-weight:600}
+.rp-q{background:#fafafa}
+.rp-q .opt{background:#fff;border-color:#eee}
+.rp-q .opt.pick{background:#fdf5f4;border-color:#f0c8c4}
+.rp-q .opt.right{background:#f4faf6;border-color:#cde8d5}
+.rp-q .opt .k{background:#f0f0f0;color:#8a8a8a}
+.rp-q .opt.pick .k{background:#c94f4f;color:#fff}
+.rp-q .opt.right .k{background:#3d9a63;color:#fff}
+.res.w{color:#b03a2e;background:#fdf3f2;border-color:#f0d3cf}
+.res.r{color:#27864b;background:#f2faf5;border-color:#cdeeda}
+.res.s{color:#8a6d1a;background:#fdfaf0;border-color:#ece2bb}
+.rp-ans.wrong{background:#fdf3f2;border-color:#f0d3cf;color:#8f2f26}
+.rp-ans.right{background:#f2faf5;border-color:#cdeeda;color:#1e6b3c}
+.rp-ans.self{background:#fdfaf0;border-color:#ece2bb;color:#7a5f12}
+.rp-quote{border-left:2px solid #dcdcdc;color:#666;background:none;padding:6px 16px}
+.takeaway{background:#fafafa;border:1px solid #f0f0f0;border-radius:8px}
+.takeaway .lab{color:#8a8a8a;letter-spacing:2px}
+.takeaway b{font-weight:600}
+footer{background:#fff;color:#b0b0b0;border-top:1px solid #ececef}
+.backtop{background:#1a1a1a;box-shadow:none}
+@media (prefers-color-scheme:dark){
+  body{background:#111;color:#e5e5e5}
+  a{color:#7aa2f7}
+  .cov-meta span:first-child{color:#e5e5e5}
+  .key{color:#e5e5e5;border-bottom-color:#e5e5e5}
+  .keybox,.diagram,.rp-q,.takeaway,pre.code,table.tbl,.rp-q .opt{background:#1a1a1a;border-color:#2a2a2a}
+  .keybox{border-left:3px solid #e5e5e5}
+  .lec h3{border-left-color:#e5e5e5}
+  code{background:#262626;color:#f0a5c0}
+  pre.code{color:#d5d5d5;border-color:#2a2a2a}
+  details.replay{background:#161616;border-color:#2a2a2a}
+  details.replay summary{color:#bbb}
+  nav.mini{background:rgba(17,17,17,.96);border-bottom-color:#2a2a2a}
+  nav.mini a{color:#999}nav.mini a:hover{color:#eee;background:#1f1f1f}
+  .tbl th{background:#1f1f1f}
+  .tbl th,.tbl td{border-color:#2a2a2a}
+  footer{background:#111;border-top-color:#2a2a2a;color:#777}
+  .backtop{background:#e5e5e5;color:#111}
+}
+</style>
 </head>
 <body>
 
@@ -205,7 +295,7 @@ footer{background:#292524;color:#a8a29e;text-align:center;padding:28px 16px;font
     <span>35 张截图 · 25 题</span><i></i>
     <span>2026.12</span>
   </div>
-  <p class="ver">v1226c</p>
+  <p class="ver">v1226d · minimal</p>
 </header>
 <div class="cover-rule"><hr><hr></div>
 
