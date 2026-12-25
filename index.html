@@ -202,10 +202,10 @@ footer{background:#292524;color:#a8a29e;text-align:center;padding:28px 16px;font
   <p class="sub">—— 从 23 道错题里长出来的八讲笔记</p>
   <div class="cov-meta">
     <span>Datawhale how-agentic</span><i></i>
-    <span>33 张截图 · 23 题</span><i></i>
+    <span>35 张截图 · 25 题</span><i></i>
     <span>2026.12</span>
   </div>
-  <p class="ver">v1226b</p>
+  <p class="ver">v1226c</p>
 </header>
 <div class="cover-rule"><hr><hr></div>
 
@@ -226,7 +226,7 @@ footer{background:#292524;color:#a8a29e;text-align:center;padding:28px 16px;font
   <a href="#l4"><span class="no">04</span><span class="t">快与省：KV 缓存与前缀缓存</span><span class="dots"></span><span class="cnt">3 道错题</span></a>
   <a href="#l5"><span class="no">05</span><span class="t">找资料这件事：BM25、RRF 与「分高≠可靠」</span><span class="dots"></span><span class="cnt">2 道错题</span></a>
   <a href="#l6"><span class="no">06</span><span class="t">会变的约束：任务状态、修订与撤回</span><span class="dots"></span><span class="cnt">3 道错题</span></a>
-  <a href="#l7"><span class="no">07</span><span class="t">出问题，先看消息记录：调试方法论</span><span class="dots"></span><span class="cnt">4 道错题</span></a>
+  <a href="#l7"><span class="no">07</span><span class="t">出问题，先看消息记录：调试方法论</span><span class="dots"></span><span class="cnt">5 道错题</span></a>
   <a href="#end"><span class="no">08</span><span class="t">尾声：我的错因画像与原图索引</span><span class="dots"></span><span class="cnt">附录</span></a>
 </nav>
 
@@ -236,8 +236,9 @@ footer{background:#292524;color:#a8a29e;text-align:center;padding:28px 16px;font
   <b>「📎 错题回放」</b>折叠批注的形式嵌在对应的正文旁边——点开即是<b>逐字保真</b>的题干、选项、我的作答与原图解析，
   截图被屏幕边缘切断的句子一律标注〔截图截断〕，不做臆测补全。每道回放末尾有一行手写体<b>「我的反思」</b>，只记我自己为什么错。
   29 张截图中有 7 组是同一道题的重复记录（两次作答或上下半屏），已合并并在回放中同时呈现；
-  2026-12-26 又补入 4 张第 4 章「知识与记忆」的新截图（原图 #30–#33），
-  其中 2 张为已收录题目的重作 / 课文补全，1 张为「推荐同一地方」问答补充兴趣对照表，1 张为全新题目（见第 7 讲回放 23）。
+  2026-12-26 先后补入两批截图（原图 #30–#35）：#30–#33 为第 4 章「知识与记忆」（含 2 张已收录题目的重作、1 张兴趣对照表补全、1 道新题——回放 23）；
+  #34–#35 为第 2 章「工具与执行」的 2 道新题（回放 24、25）。
+  同时按去重原则清理了正文与回放之间重复的题目阐述：课文与解析只在正文或回放出现一次，另一处仅留指引。
 </div>
 
 <!-- ========== 第 1 讲 ========== -->
@@ -376,7 +377,7 @@ footer{background:#292524;color:#a8a29e;text-align:center;padding:28px 16px;font
   <div class="lec-head">
     <span class="no">第 2 讲 · LOOP</span>
     <h2>循环：谁来踩油门，谁来踩刹车</h2>
-    <p class="sub">有了消息列表这张桌子，接下来要回答的是：围着这张桌子，流程怎么转起来、什么时候停。这一讲辨析 Workflow 与 Agent——判据不是「用没用模型」，而是控制权在谁手里。</p>
+    <p class="sub">有了消息列表这张桌子，接下来要回答的是：围着这张桌子，流程怎么转起来、什么时候停。这一讲辨析 Workflow 与 Agent——判据不是「用没用模型」，而是控制权在谁手里；最后厘清 run_tool 的职责分层：拦截要拦在对的层。</p>
   </div>
 
   <h3>2.1 同一个模型，两种走法</h3>
@@ -432,6 +433,38 @@ agent_loop  // 循环本身：调用模型、执行工具、追加结果</code><
    能把它送到模型眼前 → 任务停在这里，程序报出调用超限</pre>
     <p class="cap">「工具正常返回了」≠「模型看到了」——两者的时间差正好隔一次调用。判断「任务停在哪」，永远以已完成的调用次数为准。</p>
   </div>
+
+  <h3>2.4 拦截要拦在哪一层：run_tool 的两本账</h3>
+  <p><code>run_tool</code> 的注释说它「核对参数后执行」，但「核对」其实是两本账：<b>JSON Schema 校验</b>管结构——类型对不对、必填在不在；<b>执行条件检查</b>管现实——路径能不能访问、权限够不够。第 2 章「工具与执行」用一道安全题把这条边界敲实：<code>read_document</code> 收到 <code>{"name": "../.env"}</code>，它<b>能</b>通过 Schema 校验——参数结构完全合法；要拦住这次目录穿越，检查必须写在执行函数内部。</p>
+
+  <div class="diagram">
+    <span class="lab">草图 · 四层职责，各管各的</span>
+<pre>Schema（结构层）    → 管类型与必填       → 拦不住「合法但危险」的参数
+工具说明（意图层）  → 管提醒模型         → 拦不住不遵守提醒的模型
+agent_loop（顺序层）→ 管调用顺序与终止   → 塞进业务检查，每加一个工具都要改循环
+执行函数（现实层）  → 管权限·路径·配额   → 安全与业务检查的正确落点</pre>
+    <p class="cap">课程解析的落点：「路径能不能访问属于执行条件，要在执行函数里查。」每层只做自己该做的事。</p>
+  </div>
+
+  <details class="replay" id="r-q26">
+    <summary><span class="clip">📎</span><span class="title">回放 24 · 单选题：read_document 收到 ../.env 且能通过 Schema 校验，要拦住它，检查写在哪里？</span>
+      <span class="res w">选 A，答案 B</span><span class="res s">原图 #34</span></summary>
+    <div class="rp-body">
+      <span class="lab">原题复现（逐字）</span>
+      <div class="rp-q">
+        <p>前置正文（顶部被截断）：「文件名填了也可能读不到。还记得那个指向资料目录外的请求吗？」</p>
+        <p><b>单选题：<code>read_document</code> 收到 <code>{"name": "../.env"}</code>，这个请求能通过 JSON Schema 校验。要拦住它，检查应该写在哪里？</b></p>
+        <div class="opt pick"><span class="k">A</span>在 Schema 里把 <code>name</code> 再加进 <code>required</code><span class="mark w">× 错误（我的选择）</span></div>
+        <div class="opt right"><span class="k">B</span>在 <code>read_document</code> 函数内部，检查路径是否落在资料目录里<span class="mark r">✓ 正确答案</span></div>
+        <div class="opt"><span class="k">C</span>在工具说明里写上"不要读取资料目录以外的文件"<span class="mark g"></span></div>
+        <div class="opt"><span class="k">D</span>在 <code>agent_loop</code> 里判断参数里有没有 <code>..</code><span class="mark g"></span></div>
+        <p>× 回答错误，正确答案是 B</p>
+      </div>
+      <span class="lab">原图解析（逐字）</span>
+      <div class="rp-quote"><span class="src">解析 · 原图 #34</span><code>name</code> 本来就是必填，再加一次也拦不住。写进工具说明只是提醒，模型未必遵守。<code>agent_loop</code> 只管调用顺序，把业务检查塞进循环，每加一个工具都要改循环。路径能不能访问属于执行条件，要在执行函数里查。</div>
+      <div class="margin-note hand">我的反思：看到「要拦住」就本能去补校验规则，忘了 <code>name</code> 本来就必填、参数结构完全合法——Schema 这一关它本来就该过。分层口诀：Schema 管结构、说明管意图、循环管顺序、执行函数管现实。</div>
+    </div>
+  </details>
 
   <details class="replay" id="r-q01">
     <summary><span class="clip">📎</span><span class="title">回放 5 · 问答题：哪个助手可以自主决定换个关键词再搜一次？为什么？</span>
@@ -497,6 +530,7 @@ agent_loop  // 循环本身：调用模型、执行工具、追加结果</code><
       <li><b>一张判据尺：</b>下一步由程序预先规定 → Workflow；由模型根据反馈决定 → Agent。模型被调用 ≠ 模型在决策。</li>
       <li><b>终止三要素：</b>① 回复无工具请求；② 达到最大调用次数；③ 程序侧熔断。「循环结束」与「任务成功」是两回事。</li>
       <li><b>额度是双计数器：</b>模型调用与工具执行分开限额；判断停点以已完成的调用次数为准。</li>
+      <li><b>拦截分层：</b>Schema 管结构、说明管意图、循环管顺序、执行函数管现实——检查要写进它所属的那一层。</li>
     </ul>
   </div>
 </section>
@@ -793,8 +827,7 @@ RRF 用倒数而非线性刻度，恰恰抑制单路冠军的溢价、奖励多�
     <div class="rp-body">
       <span class="lab">原题复现（逐字）</span>
       <div class="rp-q">
-        <p>前置正文（原图 #23，另见第 5 讲 5.1 节补入的原图 #30 课文：分词方式与 BM25 的三个综合因子）：</p>
-        <p>前置正文：「BM25 分数只表达一次查询内的相对匹配程度，不是正确的概率。评估检索先看命中的正文能不能回答问题，再看名次：同样含有『地铁』的段落，讲的可能是苏州。」</p>
+        <p>题面前置课文已完整转录于第 5 讲 5.1 节（原图 #23 / #30），此处不再重复。</p>
         <p><b>判断题：问题甲检索到的最高 BM25 分数是 12.3，问题乙是 6.1，说明问题甲的检索结果更可靠。</b></p>
         <p>我的选择：正确 ｜ 正确答案：错误</p>
       </div>
@@ -816,7 +849,7 @@ RRF 用倒数而非线性刻度，恰恰抑制单路冠军的溢价、奖励多�
         <div class="opt right"><span class="k">C</span>乙更高<span class="mark r">✓ 正确答案</span></div>
         <div class="opt"><span class="k">D</span>无法判断<span class="mark g"></span></div>
         <p>× 回答错误，正确答案是 C</p>
-        <p style="margin-top:10px"><b>第二次作答（原图 #31）：</b>我的选择：B（一样高）——仍然错误，正确答案仍是 C。数值没有变：甲 1/(1+1)=1/2，乙 1/(1+2)+1/(1+2)=2/3。两次栽在同一个直觉上——「单路第一」的溢价在倒数刻度下抵不过「双路第二」的一致性，不动笔算就会反复输。</p>
+        <p style="margin-top:10px"><b>第二次作答（原图 #31）：</b>我的选择：B（一样高）——仍然错误，正确答案仍是 C（数值演算见上方解析与 5.2 节草图）。</p>
       </div>
       <span class="lab">原图解析（逐字）</span>
       <div class="rp-quote"><span class="src">解析 · 原图 #24 / #31</span>甲得 1/(1+1) = 1/2。乙在两路各得 1/(1+2)，合计 2/3，所以乙更高。</div>
@@ -907,7 +940,7 @@ RRF 用倒数而非线性刻度，恰恰抑制单路冠军的溢价、奖励多�
       </div>
       <span class="lab">参考答案（逐字）</span>
       <div class="rp-ans self">还不能。同一地点可能既能品茶，又有历史建筑。先看新会话带入的兴趣，再看推荐理由和指南原文能否对得上。反过来，仅凭换了地点也无法证明助手采用了新偏好。</div>
-      <div class="rp-quote"><span class="src">课文原文 · 原图 #26</span>改了存储，不等于模型看到了新值。假如上午确认的兴趣是茶文化，下午改成了历史建筑，上午已经组装好的消息不会跟着变。要让新要求生效，程序得在下一次调用前刷新输入。</div>
+      <div class="rp-quote"><span class="src">课文原文 · 原图 #26</span>「改了存储，不等于模型看到了新值……要让新要求生效，程序得在下一次调用前刷新输入。」——课文全文已在第 6 讲 6.3 节转录，此处不再重复。</div>
       <div class="margin-note hand">我的自查要点：参考答案是双向否定——「重复推荐」证不了「忘了新兴趣」，「换了地点」也证不了「采用了新偏好」。行为是多种因素叠加的结果，单点观测无法唯一归因。</div>
     </div>
   </details>
@@ -927,7 +960,7 @@ RRF 用倒数而非线性刻度，恰恰抑制单路冠军的溢价、奖励多�
   <div class="lec-head">
     <span class="no">第 7 讲 · DEBUG</span>
     <h2>出问题，先看消息记录：调试方法论</h2>
-    <p class="sub">Agent 出了问题，唯一的「事实通道」是消息记录。这一讲把三道错题串成一本排查手册：额度类异常看计数器，链路类异常看消息对账，语义类问题往证据链深处走。</p>
+    <p class="sub">Agent 出了问题，唯一的「事实通道」是消息记录。这一讲把五道错题串成一本排查手册：额度类异常看计数器，链路类异常看消息对账，语义类问题往证据链深处走。</p>
   </div>
 
   <h3>7.1 总纲：两组必须分开的「不等式」</h3>
@@ -1026,7 +1059,7 @@ RRF 用倒数而非线性刻度，恰恰抑制单路冠军的溢价、奖励多�
 
   <h3>7.5 案例四：兴趣改了，推荐理由还是旧的——先核对输入端</h3>
   <p>第 4 章「知识与记忆」收尾给出一道综合单选（原图 #33）：兴趣已经确认改成了历史建筑，可新建议给出的理由仍然是品茶。此时最容易犯的错误是<b>猜测式修理</b>——换一个更强的生成模型、把检索候选数从 3 调到 10、把切分窗口从 420 改成 280，三个错误选项全是「调参碰运气」：<b>问题还没定位，就先动手术。</b></p>
-  <p>正确顺序是<span class="key">先核对这次实际发给模型的输入：当前兴趣到底是不是历史建筑</span>。这一个动作把问题切成两半——若输入里还是茶文化，问题在状态侧：检查用户、行程范围和读取时机（呼应第 6 讲：改了存储 ≠ 模型看到新值，输入是否在下一次调用前刷新过）；若输入里已经是历史建筑，问题在资料侧：检查助手拿到了哪些资料、推荐理由是否有原文支持（呼应第 5 讲：命中正文能否回答问题）。原解析的最后一句是通用纪律：<b>仅凭推荐理由还无法确定问题发生在哪一步</b>——这正是调试漏斗（7.4）的又一次应用：输出是结果，输入端才是第一探针。</p>
+  <p>正确顺序是<span class="key">先核对这次实际发给模型的输入：当前兴趣到底是不是历史建筑</span>——这一个动作把问题切成「状态侧 / 资料侧」两半，两条分支的具体查法见下方回放 23 的解析，不在此处复述。原解析的收尾是通用纪律：<b>仅凭推荐理由还无法确定问题发生在哪一步</b>——这正是调试漏斗（7.4）的又一次应用：输出是结果，输入端才是第一探针。</p>
 
   <details class="replay" id="r-q24">
     <summary><span class="clip">📎</span><span class="title">回放 23 · 单选题：兴趣已确认改成历史建筑，可新建议的理由仍然是品茶，哪一步应该最先做？</span>
@@ -1047,12 +1080,36 @@ RRF 用倒数而非线性刻度，恰恰抑制单路冠军的溢价、奖励多�
     </div>
   </details>
 
+  <h3>7.6 案例五：凭什么说「检查过了」——记录才是证据</h3>
+  <p>第 2 章「工具与执行」的另一道题把证据问题推到极致：甲、乙两个助手都保存了文件、都说自己检查过了，仅根据这两份记录，哪一项有充分依据？答案只有一个——<b>乙回读了文件，回读结果能证明地址保留、取行李时间提前。</b></p>
+  <p>这道题给出一条<span class="key">证据等级链：模型自述 ＜ 执行成功回执 ＜ 回读记录</span>。三个错误选项各错在把低一级的证据当高一级用：A 把「没有证据」当「反证」——甲的文件也可能符合要求，只是缺少回读确认；B 把模型的自述当依据——自述只是文本，不构成证据；D（我的选择）把「保存成功」当成「执行过回读」——写和读是两个独立动作，各自的凭证互不可替代。它与 7.3 的 answer.md 一脉相承，并给出补救办法：<b>保存之后必跟一次回读，把回读结果写进记录</b>——验收从「信承诺」升级为「对内容」。</p>
+
+  <details class="replay" id="r-q27">
+    <summary><span class="clip">📎</span><span class="title">回放 25 · 单选题：甲乙两个助手都说检查过了，仅根据两份记录，哪一项有充分依据？</span>
+      <span class="res w">选 D，答案 C</span><span class="res s">原图 #35</span></summary>
+    <div class="rp-body">
+      <span class="lab">原题复现（逐字）</span>
+      <div class="rp-q">
+        <p><b>单选题：仅根据这两份记录，哪一项有充分依据？</b></p>
+        <div class="opt"><span class="k">A</span>甲没有回读，所以一定丢了地址<span class="mark g"></span></div>
+        <div class="opt"><span class="k">B</span>两个助手都说检查过了，能确认两个文件都符合要求<span class="mark g"></span></div>
+        <div class="opt right"><span class="k">C</span>乙回读了文件，结果能证明地址保留、取行李时间提前<span class="mark r">✓ 正确答案</span></div>
+        <div class="opt pick"><span class="k">D</span>两个助手的保存都成功了，能确认它们都执行过回读<span class="mark w">× 错误（我的选择）</span></div>
+        <p>× 回答错误，正确答案是 C</p>
+      </div>
+      <span class="lab">原图解析（逐字）</span>
+      <div class="rp-quote"><span class="src">解析 · 原图 #35</span>甲的文件也可能符合要求，只是缺少回读确认。乙的记录能证明它做了指南要求的检查。</div>
+      <div class="margin-note hand">我的反思：把「保存成功」当成了「检查过」。保存和回读是两个独立动作，凭证互不可替代；「没有证据」也不等于「反证」——甲可能没问题，但没人能证明。</div>
+    </div>
+  </details>
+
   <div class="takeaway">
     <span class="lab">带走的三个要点</span>
     <ul>
       <li><b>排查三问：</b>请求层（发了吗）→ 执行层（做了吗、结果是什么）→ 回填层（结果进消息列表了吗）。</li>
       <li><b>验收分层：</b>系统层可自动化，语义层要外部事实；「产出物存在」什么都没证明。</li>
       <li><b>调试漏斗：</b>传输 → 组装 → 生成 → 内容，题干给一个事实就关一层的门，探针只往还开着的层伸。</li>
+      <li><b>证据等级链：</b>模型自述 ＜ 执行成功回执 ＜ 回读记录；验收要对内容，不要信承诺。</li>
     </ul>
   </div>
 </section>
@@ -1062,14 +1119,14 @@ RRF 用倒数而非线性刻度，恰恰抑制单路冠军的溢价、奖励多�
   <div class="lec-head">
     <span class="no">尾声 · POST MORTEM</span>
     <h2>我的错因画像</h2>
-    <p class="sub">22 道题收拢成五条错因。每一条都配一句口诀——下次遇到同类题，先默念口诀再动笔。</p>
+    <p class="sub">22 道题收拢成六条错因。每一条都配一句口诀——下次遇到同类题，先默念口诀再动笔。</p>
   </div>
 
   <h3>错因一：把「请求」当「结果」</h3>
   <p>模型提出工具请求 ≠ 拿到执行结果，结果永远在下一次调用才可见。<span class="key">口诀：请求是意图，结果是事实，中间隔着一次调用。</span>相关：回放 2、7、4（排序×2、单选、判断）。</p>
 
   <h3>错因二：把「执行成功」当「目标达成」</h3>
-  <p>文件写出、工具返回成功，只证明系统链路通，不证明内容满足要求。<span class="key">口诀：系统层验收止于「做没做」，语义层验收才问「对不对」。</span>相关：回放 21、22。</p>
+  <p>文件写出、工具返回成功，只证明系统链路通，不证明内容满足要求。<span class="key">口诀：系统层验收止于「做没做」，语义层验收才问「对不对」。</span>相关：回放 21、22、25。</p>
 
   <h3>错因三：破坏消息结构换取长度</h3>
   <p>tool 请求与结果必须按 <code>tool_call_id</code> 成组保留，压缩只能压内容、留回读通道。<span class="key">口诀：先压内容，再压轮次，永不碰结构与标识。</span>相关：回放 3。</p>
@@ -1080,9 +1137,12 @@ RRF 用倒数而非线性刻度，恰恰抑制单路冠军的溢价、奖励多�
   <h3>错因五：把「程序怎么写」当「业务语义」</h3>
   <p>删记录 ≠ 撤销、null 是撤回哨兵不是异常、循环结束 ≠ 任务完成。<span class="key">口诀：数据结构的操作要翻译回业务语义再判断。</span>相关：回放 6、17、18。</p>
 
+  <h3>错因六：把检查放错层，把自述当证据</h3>
+  <p>Schema 管结构、工具说明管意图、循环管顺序、执行函数管现实——把安全或业务检查塞进错误的层，要么拦不住、要么伤扩展；同理，验收时把「模型说检查过了」「保存成功了」当成依据，等于信了一句文本。<span class="key">口诀：先问「这条规则属于哪一层」，再问「这条结论需要哪一级证据」。</span>相关：回放 24、25。</p>
+
   <div class="appendix">
     <h2>附 · 原图索引（截图 → 回放对照）</h2>
-    <p style="font-size:14.5px;color:var(--faded)">原图 #1–#29 文件名前缀均为「微信图片_20261225…」，下表截取关键段；#30–#33 为 2026-12-26 补入的第 4 章截图（哈希文件名，已截短显示）。</p>
+    <p style="font-size:14.5px;color:var(--faded)">原图 #1–#29 文件名前缀均为「微信图片_20261225…」，下表截取关键段；#30–#35 为 2026-12-26 补入的截图（#30–#33 第 4 章「知识与记忆」，#34–#35 第 2 章「工具与执行」；哈希文件名已截短，另有 5 张与已收录题目完全重复的重发截图未另编号）。</p>
     <table class="tbl">
       <tr><th>原图</th><th>文件名</th><th>归入</th></tr>
       <tr><td>#1</td><td>…232024_1312</td><td>回放 2（排序·两份文件，第一次作答）</td></tr>
@@ -1116,6 +1176,8 @@ RRF 用倒数而非线性刻度，恰恰抑制单路冠军的溢价、奖励多�
       <tr><td>#31</td><td>dec4089b…ba0.jpg</td><td>回放 16（单选·RRF，第二次作答选 B）</td></tr>
       <tr><td>#32</td><td>c3db484b…a7c.jpg</td><td>回放 19（问答·推荐同一地方，补兴趣→地点对照表）</td></tr>
       <tr><td>#33</td><td>787922d9…e35.jpg</td><td>回放 23（单选·兴趣改了理由仍旧，第 7 讲新增题）</td></tr>
+      <tr><td>#34</td><td>a7ce24ff…05f.jpg</td><td>回放 24（单选·read_document 路径拦截，第 2 讲新增题）</td></tr>
+      <tr><td>#35</td><td>23bff365…8f2.jpg</td><td>回放 25（单选·两份记录的依据，第 7 讲新增题）</td></tr>
     </table>
   </div>
 </section>
