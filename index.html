@@ -196,8 +196,8 @@ footer{background:#292524;color:#a8a29e;text-align:center;padding:28px 16px;font
 <header class="cover">
   <div class="kicker">STUDY NOTES · FROM 22 MISTAKES</div>
   <h1>Agent 是怎么干活的<br>——一份从 22 道错题里长出来的笔记</h1>
-  <p class="sub">素材：Datawhale how-agentic 课程练习（第 1 章「认识智能体」 · 第 3 章「理解上下文」）</p>
-  <p class="sub">29 张错题截图 · 7 组重复 · 22 道独立题目 · 整理于 2026-12-25</p>
+  <p class="sub">素材：Datawhale how-agentic 课程练习（第 1 章「认识智能体」 · 第 3 章「理解上下文」 · 第 4 章「知识与记忆」）</p>
+  <p class="sub">33 张错题截图 · 7 组重复 · 23 道独立题目 · 整理于 2026-12-25/26</p>
   <span class="stamp">错题驱动 · 逐字保真</span>
 </header>
 <div class="cover-rule"><hr><hr></div>
@@ -219,7 +219,7 @@ footer{background:#292524;color:#a8a29e;text-align:center;padding:28px 16px;font
   <a href="#l4"><span class="no">04</span><span class="t">快与省：KV 缓存与前缀缓存</span><span class="dots"></span><span class="cnt">3 道错题</span></a>
   <a href="#l5"><span class="no">05</span><span class="t">找资料这件事：BM25、RRF 与「分高≠可靠」</span><span class="dots"></span><span class="cnt">2 道错题</span></a>
   <a href="#l6"><span class="no">06</span><span class="t">会变的约束：任务状态、修订与撤回</span><span class="dots"></span><span class="cnt">3 道错题</span></a>
-  <a href="#l7"><span class="no">07</span><span class="t">出问题，先看消息记录：调试方法论</span><span class="dots"></span><span class="cnt">3 道错题</span></a>
+  <a href="#l7"><span class="no">07</span><span class="t">出问题，先看消息记录：调试方法论</span><span class="dots"></span><span class="cnt">4 道错题</span></a>
   <a href="#end"><span class="no">08</span><span class="t">尾声：我的错因画像与原图索引</span><span class="dots"></span><span class="cnt">附录</span></a>
 </nav>
 
@@ -228,7 +228,9 @@ footer{background:#292524;color:#a8a29e;text-align:center;padding:28px 16px;font
   这份笔记不是题目的堆砌：正文按知识逻辑重讲一遍「Agent 是怎么干活的」，原来的每道错题以
   <b>「📎 错题回放」</b>折叠批注的形式嵌在对应的正文旁边——点开即是<b>逐字保真</b>的题干、选项、我的作答与原图解析，
   截图被屏幕边缘切断的句子一律标注〔截图截断〕，不做臆测补全。每道回放末尾有一行手写体<b>「我的反思」</b>，只记我自己为什么错。
-  29 张截图中有 7 组是同一道题的重复记录（两次作答或上下半屏），已合并并在回放中同时呈现。
+  29 张截图中有 7 组是同一道题的重复记录（两次作答或上下半屏），已合并并在回放中同时呈现；
+  2026-12-26 又补入 4 张第 4 章「知识与记忆」的新截图（原图 #30–#33），
+  其中 2 张为已收录题目的重作 / 课文补全，1 张为「推荐同一地方」问答补充兴趣对照表，1 张为全新题目（见第 7 讲回放 23）。
 </div>
 
 <!-- ========== 第 1 讲 ========== -->
@@ -752,6 +754,8 @@ agent_loop  // 循环本身：调用模型、执行工具、追加结果</code><
   </div>
 
   <h3>5.1 BM25 分数是「一次查询内的排行榜刻度」</h3>
+  <p>先看场景（第 4 章「知识与记忆」原文，原图 #30）：「旅客不知道地名，怎样找到合适的去处？查接站信息时，助手能拿站名去匹配指南。换个问题，旅客只说了这样一句话——『想看杭州看看茶叶怎么种出来，也想尝尝当地的茶。』〔截图截断〕」站名是精确匹配，而这句话里没有一个可直接检索的地名——这正是检索要解决的「意图 → 关键词」的落差。</p>
+  <p>那程序是怎样找到候选片段的？课程用「火车东站」举例（原图 #30 逐字）：<b>程序把连续汉字拆成「火车」「车东」「东站」，再到片段里找这些相邻的字对。英文则按单词切分。</b>拆好词之后，BM25 综合考虑三件事：<span class="key">词项在资料库里有多常见、在片段里出现几次，以及片段长度</span>——只数相同的词容易偏向长片段；而「杭州」又在指南中随处可见，区分度很低，出现再多也撑不起分数。</p>
   <p>BM25 的分值由词频、逆文档频率、文档长度归一化等项叠加而成，<b>量纲随查询与语料分布浮动</b>：查询「地铁」命中一堆含「地铁」的段落时分数天然偏高，换个查询，同一个库、同一段落的分数就完全不同。所以 12.3 与 6.1 之间不存在公共标尺——<span class="key">跨查询比较 BM25 分数的绝对值，如同比较两场考试各自按不同权重打出的原始分。</span></p>
   <p>课程给出的正确评估路径是两步：<b>① 先看内容效度</b>——命中的正文能不能回答这个问题（哪怕分数低，答得准就是好检索）；<b>② 再看名次</b>——同样含有「地铁」的段落，讲的可能是苏州，排序靠前不等于答对了城市。</p>
 
@@ -778,10 +782,11 @@ RRF 用倒数而非线性刻度，恰恰抑制单路冠军的溢价、奖励多�
 
   <details class="replay" id="r-q16">
     <summary><span class="clip">📎</span><span class="title">回放 15 · 判断题：问题甲 BM25 最高分 12.3、问题乙 6.1，说明甲的检索结果更可靠</span>
-      <span class="res w">选「正确」，答案「错误」</span><span class="res s">原图 #23</span></summary>
+      <span class="res w">选「正确」，答案「错误」</span><span class="res s">原图 #23 #30</span></summary>
     <div class="rp-body">
       <span class="lab">原题复现（逐字）</span>
       <div class="rp-q">
+        <p>前置正文（原图 #23，另见第 5 讲 5.1 节补入的原图 #30 课文：分词方式与 BM25 的三个综合因子）：</p>
         <p>前置正文：「BM25 分数只表达一次查询内的相对匹配程度，不是正确的概率。评估检索先看命中的正文能不能回答问题，再看名次：同样含有『地铁』的段落，讲的可能是苏州。」</p>
         <p><b>判断题：问题甲检索到的最高 BM25 分数是 12.3，问题乙是 6.1，说明问题甲的检索结果更可靠。</b></p>
         <p>我的选择：正确 ｜ 正确答案：错误</p>
@@ -794,7 +799,7 @@ RRF 用倒数而非线性刻度，恰恰抑制单路冠军的溢价、奖励多�
 
   <details class="replay" id="r-q17">
     <summary><span class="clip">📎</span><span class="title">回放 16 · 单选题：k=1，甲只在词项检索排第一、乙在两路都排第二，RRF 谁的融合分更高？</span>
-      <span class="res w">选 A（甲更高），答案 C（乙更高）</span><span class="res s">原图 #24</span></summary>
+      <span class="res w">两次作答均错（A、B），答案 C</span><span class="res s">原图 #24 #31</span></summary>
     <div class="rp-body">
       <span class="lab">原题复现（逐字）</span>
       <div class="rp-q">
@@ -804,9 +809,10 @@ RRF 用倒数而非线性刻度，恰恰抑制单路冠军的溢价、奖励多�
         <div class="opt right"><span class="k">C</span>乙更高<span class="mark r">✓ 正确答案</span></div>
         <div class="opt"><span class="k">D</span>无法判断<span class="mark g"></span></div>
         <p>× 回答错误，正确答案是 C</p>
+        <p style="margin-top:10px"><b>第二次作答（原图 #31）：</b>我的选择：B（一样高）——仍然错误，正确答案仍是 C。数值没有变：甲 1/(1+1)=1/2，乙 1/(1+2)+1/(1+2)=2/3。两次栽在同一个直觉上——「单路第一」的溢价在倒数刻度下抵不过「双路第二」的一致性，不动笔算就会反复输。</p>
       </div>
       <span class="lab">原图解析（逐字）</span>
-      <div class="rp-quote"><span class="src">解析 · 原图 #24</span>甲得 1/(1+1) = 1/2。乙在两路各得 1/(1+2)，合计 2/3，所以乙更高。</div>
+      <div class="rp-quote"><span class="src">解析 · 原图 #24 / #31</span>甲得 1/(1+1) = 1/2。乙在两路各得 1/(1+2)，合计 2/3，所以乙更高。</div>
       <div class="margin-note hand">我的反思：把「第一名」当成了护城河。见到「多路排名融合」题，先怀疑单路冠军，动手算 1/(k+rank) 再下结论——倒数刻度天然偏袒一致性。</div>
     </div>
   </details>
@@ -880,10 +886,18 @@ RRF 用倒数而非线性刻度，恰恰抑制单路冠军的溢价、奖励多�
 
   <details class="replay" id="r-q19">
     <summary><span class="clip">📎</span><span class="title">回放 19 · 问答题：另一次运行两次都推荐了同一个地方，能据此断定助手忘了新兴趣吗？</span>
-      <span class="res s">对照自查</span><span class="res s">原图 #26</span></summary>
+      <span class="res s">对照自查</span><span class="res s">原图 #26 #32</span></summary>
     <div class="rp-body">
       <span class="lab">原题复现（逐字）</span>
-      <div class="rp-q"><p><b>假如另一次运行两次都推荐了同一个地方，能据此断定助手忘了新兴趣吗？</b></p></div>
+      <div class="rp-q">
+        <p>题面前置表（原图 #32 补全，兴趣 → 推荐地点 → 依据）：</p>
+        <table class="tbl">
+          <tr><th>兴趣</th><th>推荐地点</th><th>依据</th></tr>
+          <tr><td>茶文化</td><td>龙井村</td><td>附近有人家提供品茶服务。</td></tr>
+          <tr><td>历史建筑</td><td>富义仓</td><td>这里保留着清代修建的仓储建筑群。</td></tr>
+        </table>
+        <p><b>假如另一次运行两次都推荐了同一个地方，能据此断定助手忘了新兴趣吗？</b></p>
+      </div>
       <span class="lab">参考答案（逐字）</span>
       <div class="rp-ans self">还不能。同一地点可能既能品茶，又有历史建筑。先看新会话带入的兴趣，再看推荐理由和指南原文能否对得上。反过来，仅凭换了地点也无法证明助手采用了新偏好。</div>
       <div class="rp-quote"><span class="src">课文原文 · 原图 #26</span>改了存储，不等于模型看到了新值。假如上午确认的兴趣是茶文化，下午改成了历史建筑，上午已经组装好的消息不会跟着变。要让新要求生效，程序得在下一次调用前刷新输入。</div>
@@ -1003,6 +1017,29 @@ RRF 用倒数而非线性刻度，恰恰抑制单路冠军的溢价、奖励多�
     </div>
   </details>
 
+  <h3>7.5 案例四：兴趣改了，推荐理由还是旧的——先核对输入端</h3>
+  <p>第 4 章「知识与记忆」收尾给出一道综合单选（原图 #33）：兴趣已经确认改成了历史建筑，可新建议给出的理由仍然是品茶。此时最容易犯的错误是<b>猜测式修理</b>——换一个更强的生成模型、把检索候选数从 3 调到 10、把切分窗口从 420 改成 280，三个错误选项全是「调参碰运气」：<b>问题还没定位，就先动手术。</b></p>
+  <p>正确顺序是<span class="key">先核对这次实际发给模型的输入：当前兴趣到底是不是历史建筑</span>。这一个动作把问题切成两半——若输入里还是茶文化，问题在状态侧：检查用户、行程范围和读取时机（呼应第 6 讲：改了存储 ≠ 模型看到新值，输入是否在下一次调用前刷新过）；若输入里已经是历史建筑，问题在资料侧：检查助手拿到了哪些资料、推荐理由是否有原文支持（呼应第 5 讲：命中正文能否回答问题）。原解析的最后一句是通用纪律：<b>仅凭推荐理由还无法确定问题发生在哪一步</b>——这正是调试漏斗（7.4）的又一次应用：输出是结果，输入端才是第一探针。</p>
+
+  <details class="replay" id="r-q24">
+    <summary><span class="clip">📎</span><span class="title">回放 23 · 单选题：兴趣已确认改成历史建筑，可新建议的理由仍然是品茶，哪一步应该最先做？</span>
+      <span class="res w">选 B，答案 A</span><span class="res s">原图 #33</span></summary>
+    <div class="rp-body">
+      <span class="lab">原题复现（逐字）</span>
+      <div class="rp-q">
+        <p><b>单选题：兴趣已经确认改成了历史建筑，可新建议给出的理由仍然是品茶。下面哪一步应该最先做？</b></p>
+        <div class="opt right"><span class="k">A</span>看这次实际发给模型的输入里，当前兴趣是不是历史建筑<span class="mark r">✓ 正确答案</span></div>
+        <div class="opt pick"><span class="k">B</span>换一个更强的生成模型<span class="mark w">× 错误（我的选择）</span></div>
+        <div class="opt"><span class="k">C</span>把检索的候选数从 3 调到 10<span class="mark g"></span></div>
+        <div class="opt"><span class="k">D</span>把切分窗口从 420 改成 280<span class="mark g"></span></div>
+        <p>× 回答错误，正确答案是 A</p>
+      </div>
+      <span class="lab">原图解析（逐字）</span>
+      <div class="rp-quote"><span class="src">解析 · 原图 #33</span>先核对这次请求里的当前兴趣。<br>· 如果还是茶文化，检查用户、行程范围和读取时机。<br>· 如果已经是历史建筑，检查助手拿到了哪些资料，推荐理由是否有原文支持。<br>仅凭推荐理由还无法确定问题发生在哪一步。</div>
+      <div class="margin-note hand">我的反思：又选了「换个更强的模型」——遇到不对就升级工具，是工程师的本能偏差。正确动作永远是先看输入端：输出是结果，输入才是第一探针。这题把第 6 讲（存储 ≠ 输入）和第 7 讲（调试漏斗）缝在了一起。</div>
+    </div>
+  </details>
+
   <div class="takeaway">
     <span class="lab">带走的三个要点</span>
     <ul>
@@ -1038,7 +1075,7 @@ RRF 用倒数而非线性刻度，恰恰抑制单路冠军的溢价、奖励多�
 
   <div class="appendix">
     <h2>附 · 原图索引（截图 → 回放对照）</h2>
-    <p style="font-size:14.5px;color:var(--faded)">原图文件名前缀均为「微信图片_20261225…」，下表截取关键段。</p>
+    <p style="font-size:14.5px;color:var(--faded)">原图 #1–#29 文件名前缀均为「微信图片_20261225…」，下表截取关键段；#30–#33 为 2026-12-26 补入的第 4 章截图（哈希文件名，已截短显示）。</p>
     <table class="tbl">
       <tr><th>原图</th><th>文件名</th><th>归入</th></tr>
       <tr><td>#1</td><td>…232024_1312</td><td>回放 2（排序·两份文件，第一次作答）</td></tr>
@@ -1068,6 +1105,10 @@ RRF 用倒数而非线性刻度，恰恰抑制单路冠军的溢价、奖励多�
       <tr><td>#27</td><td>…232147_1340</td><td>回放 18（单选·null 撤回）</td></tr>
       <tr><td>#28</td><td>…232126_1331</td><td>回放 13（单选·KV 8GiB）</td></tr>
       <tr><td>#29</td><td>…232128_1332</td><td>回放 14（判断·前缀缓存）</td></tr>
+      <tr><td>#30</td><td>133458b8…f43.jpg</td><td>第 5 讲 5.1 课文补全（分词方式与 BM25 三个因子）＋ 回放 15 同题原图</td></tr>
+      <tr><td>#31</td><td>dec4089b…ba0.jpg</td><td>回放 16（单选·RRF，第二次作答选 B）</td></tr>
+      <tr><td>#32</td><td>c3db484b…a7c.jpg</td><td>回放 19（问答·推荐同一地方，补兴趣→地点对照表）</td></tr>
+      <tr><td>#33</td><td>787922d9…e35.jpg</td><td>回放 23（单选·兴趣改了理由仍旧，第 7 讲新增题）</td></tr>
     </table>
   </div>
 </section>
